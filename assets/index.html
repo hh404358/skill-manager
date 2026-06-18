@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Manager</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-2: #1c2128;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-2: #1f6feb;
+      --added: #3fb950;
+      --removed: #f85149;
+      --changed: #d29922;
+      --purple: #bc8cff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.875rem; }
+    .header-actions { display: flex; gap: 0.5rem; align-items: center; }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    main {
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 300px 1fr 380px;
+      gap: 1rem;
+      align-items: start;
+    }
+    aside, section, .detail-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    aside { max-height: calc(100vh - 120px); overflow-y: auto; }
+    aside h2 { margin: 0 0 0.75rem; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    .search-box {
+      width: 100%;
+      margin-bottom: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8125rem;
+    }
+    .agent { margin-bottom: 0.75rem; }
+    .agent-name {
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .agent-name .chevron { color: var(--muted); font-size: 0.7rem; transition: transform 0.15s; }
+    .agent.collapsed .chevron { transform: rotate(-90deg); }
+    .agent.collapsed .skills { display: none; }
+    .agent-count { color: var(--muted); font-size: 0.7rem; font-weight: 400; }
+    .skills { margin: 0.25rem 0 0 0.75rem; padding: 0; list-style: none; font-size: 0.8125rem; }
+    .skills li {
+      padding: 0.3rem 0.4rem;
+      cursor: pointer;
+      color: var(--muted);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+    .skills li:hover { color: var(--text); background: var(--panel-2); }
+    .skills li.selected-left { color: var(--added); background: rgba(63, 185, 80, 0.1); }
+    .skills li.selected-right { color: var(--removed); background: rgba(248, 81, 73, 0.1); }
+    .skills li.selected-left.selected-right { color: var(--changed); background: rgba(210, 153, 34, 0.1); }
+    .skill-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .skill-meta { font-size: 0.7rem; color: var(--muted); flex-shrink: 0; }
+    .junction-tag { color: var(--purple); font-size: 0.65rem; }
+    section { min-height: 400px; }
+    .controls { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+    .controls label { color: var(--muted); font-size: 0.75rem; min-width: 70px; }
+    .controls input {
+      flex: 1;
+      min-width: 180px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8125rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .controls input:focus { outline: none; border-color: var(--accent); }
+    button {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.8125rem;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary { background: var(--border); }
+    button.danger { background: var(--removed); }
+    button.success { background: var(--added); }
+    .btn-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-left: 0.3rem;
+    }
+    .badge.added { background: rgba(63, 185, 80, 0.2); color: var(--added); }
+    .badge.removed { background: rgba(248, 81, 73, 0.2); color: var(--removed); }
+    .badge.changed { background: rgba(210, 153, 34, 0.2); color: var(--changed); }
+    .badge.identical { background: rgba(139, 148, 158, 0.2); color: var(--muted); }
+
+    /* Diff section */
+    .diff-summary {
+      display: flex;
+      gap: 1rem;
+      padding: 0.75rem;
+      background: var(--panel-2);
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.8125rem;
+    }
+    .diff-summary .stat { display: flex; align-items: center; gap: 0.3rem; }
+    .file-list { margin-top: 0.5rem; }
+    .file-list h3 {
+      margin: 1rem 0 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .file-list ul { list-style: none; padding: 0; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; }
+    .file-list li {
+      padding: 0.4rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+    .file-list li:hover { background: var(--panel-2); }
+    .file-list li .file-path { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-list li .file-size { color: var(--muted); font-size: 0.7rem; flex-shrink: 0; }
+    .file-list li .size-delta { font-size: 0.7rem; flex-shrink: 0; }
+    .size-delta.up { color: var(--added); }
+    .size-delta.down { color: var(--removed); }
+    .size-delta.same { color: var(--muted); }
+
+    .diff-view {
+      margin-top: 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .diff-view h4 {
+      margin: 0 0 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .diff-view pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      white-space: pre;
+    }
+    .diff-line { display: block; padding: 0 0.25rem; }
+    .diff-line.add { background: rgba(63, 185, 80, 0.12); color: var(--added); }
+    .diff-line.rem { background: rgba(248, 81, 73, 0.12); color: var(--removed); }
+    .diff-line.ctx { color: var(--muted); }
+    .diff-line.hunk { color: var(--accent); background: rgba(88, 166, 255, 0.08); }
+
+    /* Detail panel */
+    .detail-panel {
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+      position: sticky;
+      top: 1.5rem;
+    }
+    .detail-panel h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .detail-empty { color: var(--muted); font-style: italic; text-align: center; padding: 2rem 0; }
+    .detail-desc {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin: 0 0 0.75rem;
+      padding: 0.5rem;
+      background: var(--panel-2);
+      border-radius: 4px;
+      border-left: 3px solid var(--accent);
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .detail-stats {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+    }
+    .detail-stats .stat-item {
+      padding: 0.25rem 0.5rem;
+      background: var(--panel-2);
+      border-radius: 4px;
+      color: var(--muted);
+    }
+    .detail-stats .stat-item strong { color: var(--text); }
+    .detail-section { margin-top: 0.75rem; }
+    .detail-section h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .file-tree { list-style: none; padding: 0; margin: 0; font-size: 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .file-tree li {
+      padding: 0.25rem 0.3rem;
+      cursor: pointer;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .file-tree li:hover { background: var(--panel-2); color: var(--accent); }
+    .file-tree .file-icon { color: var(--muted); width: 14px; }
+    .file-tree .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-tree .file-size { color: var(--muted); font-size: 0.7rem; }
+    .skill-md-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.5rem;
+      font-size: 0.7rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--muted);
+    }
+
+    /* Upload zone */
+    .upload-zone {
+      margin-top: 0.75rem;
+      padding: 1rem;
+      border: 2px dashed var(--border);
+      border-radius: 6px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(88, 166, 255, 0.05);
+      color: var(--text);
+    }
+    .upload-zone .upload-icon { font-size: 1.5rem; margin-bottom: 0.3rem; }
+    .upload-target {
+      margin-top: 0.5rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+    .upload-progress {
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .upload-list {
+      margin-top: 0.5rem;
+      list-style: none;
+      padding: 0;
+      font-size: 0.7rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .upload-list li { padding: 0.2rem 0; display: flex; justify-content: space-between; gap: 0.4rem; }
+    .upload-list .ok { color: var(--added); }
+    .upload-list .fail { color: var(--removed); }
+
+    /* Modal for file preview */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 80vw;
+      max-width: 1000px;
+      height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h3 { margin: 0; font-size: 0.9rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0 0.4rem;
+    }
+    .modal-body {
+      flex: 1;
+      overflow: auto;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8125rem;
+      white-space: pre;
+      color: var(--text);
+    }
+    .modal-body.binary { display: flex; align-items: center; justify-content: center; color: var(--muted); font-style: italic; }
+
+    .empty { color: var(--muted); font-style: italic; }
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      max-width: 420px;
+      display: none;
+      z-index: 200;
+      font-size: 0.8125rem;
+    }
+    .toast.error { border-color: var(--removed); }
+    .toast.success { border-color: var(--added); }
+    .loading { color: var(--muted); font-style: italic; padding: 1rem 0; }
+    @media (max-width: 1200px) {
+      main { grid-template-columns: 280px 1fr; }
+      .detail-panel { grid-column: 1 / -1; position: static; max-height: none; }
+    }
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Skill Manager</h1>
+      <p>Browse agents, inspect skills, compare diffs, merge changes, and upload files.</p>
+    </div>
+    <div class="header-actions">
+      <span class="pill" id="agent-pill">Loading...</span>
+      <button class="secondary" id="btn-refresh">Refresh</button>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <h2>Agents & Skills <span style="font-weight:400;color:var(--muted);font-size:0.75rem;" id="skill-count"></span></h2>
+      <input type="text" class="search-box" id="search" placeholder="Search skills..." />
+      <div id="tree">Loading...</div>
+    </aside>
+    <section>
+      <div class="controls">
+        <label>Left (src)</label>
+        <input id="left" placeholder="Click a skill to set source" />
+      </div>
+      <div class="controls">
+        <label>Right (tgt)</label>
+        <input id="right" placeholder="Click a skill to set target" />
+      </div>
+      <div class="btn-row">
+        <button id="btn-diff">Compare</button>
+        <button id="btn-dry-run" class="secondary">Dry-run Sync</button>
+        <button id="btn-sync" class="success">Sync → Right</button>
+        <button id="btn-swap" class="secondary">Swap</button>
+        <button id="btn-clear" class="secondary">Clear</button>
+      </div>
+      <div id="result"><p class="empty">Select two skills and click Compare to view differences.</p></div>
+    </section>
+    <div class="detail-panel" id="detail-panel">
+      <h2>Skill Detail</h2>
+      <p class="detail-empty" id="detail-empty">Click a skill name in the left panel to inspect it.</p>
+      <div id="detail-content" style="display:none;"></div>
+      <div id="upload-section" style="display:none;">
+        <div class="detail-section">
+          <h3>Upload Files</h3>
+          <div class="upload-zone" id="upload-zone">
+            <div class="upload-icon">⬆</div>
+            <div>Drop files here or click to select</div>
+            <div class="upload-target" id="upload-target"></div>
+          </div>
+          <input type="file" id="file-input" multiple style="display:none;" />
+          <ul class="upload-list" id="upload-list"></ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">File</h3>
+        <button class="modal-close" id="modal-close">×</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API = "/api";
+    let agents = [];
+    let allSkills = [];
+    let selectedLeftPath = null;
+    let selectedRightPath = null;
+    let currentDetailPath = null;
+    let windowDiffs = {};
+
+    async function loadAgents() {
+      try {
+        const res = await fetch(`${API}/agents`);
+        agents = await res.json();
+        allSkills = [];
+        let totalSkills = 0;
+        for (const agent of agents) {
+          for (const skill of agent.skills) {
+            allSkills.push({ ...skill, agent: agent.name });
+            totalSkills++;
+          }
+        }
+        document.getElementById("agent-pill").textContent = `${agents.length} agents · ${totalSkills} skills`;
+        document.getElementById("skill-count").textContent = `(${totalSkills})`;
+        renderTree();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function renderTree() {
+      const container = document.getElementById("tree");
+      const search = document.getElementById("search").value.toLowerCase().trim();
+      container.innerHTML = "";
+      if (agents.length === 0) {
+        container.innerHTML = '<p class="empty">No agents found.</p>';
+        return;
+      }
+      for (const agent of agents) {
+        const div = document.createElement("div");
+        div.className = "agent";
+        const name = document.createElement("div");
+        name.className = "agent-name";
+        const filteredSkills = search
+          ? agent.skills.filter(s => s.name.toLowerCase().includes(search) || (s.description || "").toLowerCase().includes(search))
+          : agent.skills;
+        name.innerHTML = `<span class="chevron">▼</span> ${escapeHtml(agent.name)} <span class="agent-count">${filteredSkills.length}/${agent.skills.length}</span>`;
+        name.onclick = () => { div.classList.toggle("collapsed"); };
+        div.appendChild(name);
+
+        const ul = document.createElement("ul");
+        ul.className = "skills";
+        for (const skill of filteredSkills) {
+          const li = document.createElement("li");
+          li.dataset.path = skill.path;
+          li.title = skill.path + (skill.description ? "\n" + skill.description : "");
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "skill-name";
+          nameSpan.textContent = skill.name + (skill.junction_target ? " ↗" : "");
+          const metaSpan = document.createElement("span");
+          metaSpan.className = "skill-meta";
+          metaSpan.textContent = skill.total_size_human || "";
+          li.appendChild(nameSpan);
+          li.appendChild(metaSpan);
+          li.onclick = (e) => { e.stopPropagation(); selectSkill(skill, li); };
+          ul.appendChild(li);
+        }
+        div.appendChild(ul);
+        container.appendChild(div);
+      }
+      updateSelectionHighlight();
+    }
+
+    function selectSkill(skill, li) {
+      // Cycle: first click -> left, second -> right, third -> left again
+      if (!selectedLeftPath) {
+        selectedLeftPath = skill.path;
+        document.getElementById("left").value = skill.path;
+      } else if (!selectedRightPath) {
+        selectedRightPath = skill.path;
+        document.getElementById("right").value = skill.path;
+      } else {
+        // Both set: shift the window (left <- right, right <- new)
+        selectedLeftPath = selectedRightPath;
+        selectedRightPath = skill.path;
+        document.getElementById("left").value = selectedLeftPath;
+        document.getElementById("right").value = selectedRightPath;
+      }
+      updateSelectionHighlight();
+      loadSkillDetail(skill.path);
+    }
+
+    function updateSelectionHighlight() {
+      document.querySelectorAll(".skills li").forEach(li => {
+        li.classList.remove("selected-left", "selected-right");
+        if (li.dataset.path === selectedLeftPath) li.classList.add("selected-left");
+        if (li.dataset.path === selectedRightPath) li.classList.add("selected-right");
+      });
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "toast " + (isError ? "error" : "success");
+      t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 4500);
+    }
+
+    async function loadSkillDetail(path) {
+      currentDetailPath = path;
+      document.getElementById("detail-empty").style.display = "none";
+      document.getElementById("detail-content").style.display = "block";
+      document.getElementById("detail-content").innerHTML = '<p class="loading">Loading...</p>';
+      document.getElementById("upload-section").style.display = "none";
+      try {
+        const res = await fetch(`${API}/skill?path=${encodeURIComponent(path)}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        renderDetail(data);
+        document.getElementById("upload-section").style.display = "block";
+        document.getElementById("upload-target").textContent = "→ " + path;
+      } catch (e) {
+        document.getElementById("detail-content").innerHTML = `<p class="empty" style="color:var(--removed);">${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    function renderDetail(data) {
+      const desc = data.description ? escapeHtml(data.description) : '<em class="empty">No description</em>';
+      const filesHtml = (data.files || []).map(f => `
+        <li onclick="previewFile('${escapeAttr(data.path + "/" + f.path)}')">
+          <span class="file-icon">📄</span>
+          <span class="file-name" title="${escapeAttr(f.path)}">${escapeHtml(f.path)}</span>
+          <span class="file-size">${f.size_human}</span>
+        </li>
+      `).join("") || '<li class="empty">No files</li>';
+
+      const skillMdPreview = data.skill_md
+        ? `<div class="skill-md-preview">${escapeHtml(data.skill_md.slice(0, 1500))}${data.skill_md.length > 1500 ? "\n... (truncated)" : ""}</div>`
+        : '<p class="empty">No SKILL.md</p>';
+
+      document.getElementById("detail-content").innerHTML = `
+        <h2 style="margin-bottom:0.4rem;">${escapeHtml(data.name)}</h2>
+        <div style="font-size:0.7rem;color:var(--muted);font-family:ui-monospace,monospace;word-break:break-all;margin-bottom:0.5rem;">${escapeHtml(data.path)}</div>
+        <div class="detail-desc">${desc}</div>
+        <div class="detail-stats">
+          <span class="stat-item"><strong>${data.file_count}</strong> files</span>
+          <span class="stat-item"><strong>${data.total_size_human}</strong></span>
+          <span class="stat-item">${data.has_skill_md ? "✓ SKILL.md" : "✗ no SKILL.md"}</span>
+          ${data.junction_target ? `<span class="stat-item" style="color:var(--purple);">junction ↗</span>` : ""}
+        </div>
+        <div class="detail-section">
+          <h3>Files (${data.file_count})</h3>
+          <ul class="file-tree">${filesHtml}</ul>
+        </div>
+        <div class="detail-section">
+          <h3>SKILL.md Preview</h3>
+          ${skillMdPreview}
+        </div>
+      `;
+    }
+
+    window.previewFile = async function(path) {
+      const backdrop = document.getElementById("modal-backdrop");
+      const body = document.getElementById("modal-body");
+      const title = document.getElementById("modal-title");
+      title.textContent = path.split(/[\\/]/).pop();
+      body.className = "modal-body";
+      body.innerHTML = '<p class="loading">Loading...</p>';
+      backdrop.classList.add("show");
+      try {
+        const res = await fetch(`${API}/file?path=${encodeURIComponent(path)}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        if (data.binary) {
+          body.className = "modal-body binary";
+          body.textContent = `Binary file (${data.size_human}). Preview not available.`;
+        } else {
+          body.className = "modal-body";
+          body.textContent = data.content || "(empty file)";
+          if (data.truncated) {
+            body.textContent += `\n\n... (truncated, showing first ${data.size_human} of ${data.total_size ? formatBytes(data.total_size) : data.size_human})`;
+          }
+        }
+      } catch (e) {
+        body.className = "modal-body";
+        body.textContent = "Error: " + e.message;
+      }
+    };
+
+    function formatBytes(n) {
+      if (n < 1024) return n + " B";
+      if (n < 1024*1024) return (n/1024).toFixed(1) + " KB";
+      return (n/1024/1024).toFixed(1) + " MB";
+    }
+
+    async function doDiff() {
+      const left = document.getElementById("left").value.trim();
+      const right = document.getElementById("right").value.trim();
+      if (!left || !right) return showToast("Select both left and right paths.", true);
+      const out = document.getElementById("result");
+      out.innerHTML = '<p class="loading">Comparing...</p>';
+      try {
+        const res = await fetch(`${API}/diff?left=${encodeURIComponent(left)}&right=${encodeURIComponent(right)}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        windowDiffs = data.diffs || {};
+        renderDiff(data);
+      } catch (e) {
+        out.innerHTML = `<p class="empty" style="color:var(--removed);">${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    function renderDiff(data) {
+      const out = document.getElementById("result");
+      const leftName = data.left.split(/[\\/]/).pop();
+      const rightName = data.right.split(/[\\/]/).pop();
+      let html = `<h3 style="margin:0 0 0.5rem;">${escapeHtml(leftName)} <span style="color:var(--muted);font-weight:400;">vs</span> ${escapeHtml(rightName)}</h3>`;
+      html += `<div style="font-size:0.7rem;color:var(--muted);font-family:ui-monospace,monospace;word-break:break-all;margin-bottom:0.75rem;">${escapeHtml(data.left)}<br>${escapeHtml(data.right)}</div>`;
+
+      if (data.identical) {
+        out.innerHTML = html + `<p class="empty">✓ Directories are identical.</p>`;
+        return;
+      }
+
+      html += `
+        <div class="diff-summary">
+          <div class="stat"><span class="badge added">+${data.only_left.length}</span> only in left</div>
+          <div class="stat"><span class="badge removed">-${data.only_right.length}</span> only in right</div>
+          <div class="stat"><span class="badge changed">~${data.different.length}</span> different</div>
+          <div class="stat"><span class="badge identical">${data.identical_count || 0}</span> identical</div>
+        </div>
+      `;
+
+      // Only in left
+      html += `<div class="file-list">
+        <h3><span class="badge added">+${data.only_left.length}</span> Only in left (will be copied)</h3>
+        <ul>${data.only_left.map(f => `
+          <li onclick="previewFile('${escapeAttr(data.left + "/" + f.path)}')">
+            <span class="badge added">+</span>
+            <span class="file-path" title="${escapeAttr(f.path)}">${escapeHtml(f.path)}</span>
+            <span class="file-size">${f.size_human}</span>
+          </li>`).join("") || '<li class="empty">None</li>'}
+        </ul>
+      </div>`;
+
+      // Only in right
+      html += `<div class="file-list">
+        <h3><span class="badge removed">-${data.only_right.length}</span> Only in right (target-only, safe to delete)</h3>
+        <ul>${data.only_right.map(f => `
+          <li>
+            <input type="checkbox" class="del-check" data-rel="${escapeAttr(f.path)}" data-side="right" onclick="event.stopPropagation();">
+            <span class="badge removed" style="cursor:pointer;" onclick="previewFile('${escapeAttr(data.right + "/" + f.path)}')">-</span>
+            <span class="file-path" style="cursor:pointer;" title="${escapeAttr(f.path)}" onclick="previewFile('${escapeAttr(data.right + "/" + f.path)}')">${escapeHtml(f.path)}</span>
+            <span class="file-size">${f.size_human}</span>
+          </li>`).join("") || '<li class="empty">None</li>'}
+        </ul>
+      </div>`;
+
+      // Different
+      html += `<div class="file-list">
+        <h3><span class="badge changed">~${data.different.length}</span> Different (click to view inline diff; check to delete right version)</h3>
+        <ul>${data.different.map(f => {
+          const delta = f.left_size - f.right_size;
+          const deltaClass = delta > 0 ? "up" : delta < 0 ? "down" : "same";
+          const deltaStr = delta === 0 ? "±0" : (delta > 0 ? "+" : "") + formatBytes(Math.abs(delta));
+          return `
+          <li>
+            <input type="checkbox" class="del-check" data-rel="${escapeAttr(f.path)}" data-side="right" onclick="event.stopPropagation();">
+            <span class="badge changed" style="cursor:pointer;" onclick="showFileDiff('${escapeAttr(f.path)}')">~</span>
+            <span class="file-path" style="cursor:pointer;" title="${escapeAttr(f.path)}" onclick="showFileDiff('${escapeAttr(f.path)}')">${escapeHtml(f.path)}</span>
+            <span class="file-size">${f.left_size_human} → ${f.right_size_human}</span>
+            <span class="size-delta ${deltaClass}">${deltaStr}</span>
+          </li>`;
+        }).join("") || '<li class="empty">None</li>'}
+        </ul>
+      </div>`;
+
+      html += `<div class="btn-row">
+        <button id="btn-delete-selected" class="danger">Delete selected from right</button>
+        <button id="btn-delete-dry-run" class="secondary">Dry-run delete selected</button>
+      </div>`;
+
+      html += `<div id="file-diff" class="diff-view" style="display:none;"></div>`;
+      out.innerHTML = html;
+
+      document.getElementById("btn-delete-selected").onclick = () => doDelete(false);
+      document.getElementById("btn-delete-dry-run").onclick = () => doDelete(true);
+    }
+
+    window.showFileDiff = function(rel) {
+      const container = document.getElementById("file-diff");
+      const lines = windowDiffs[rel] || [];
+      container.style.display = "block";
+      if (!lines.length) {
+        container.innerHTML = `<h4>${escapeHtml(rel)}</h4><p class="empty">No text diff available (binary or unreadable).</p>`;
+        return;
+      }
+      const html = lines.map(l => {
+        let cls = "ctx";
+        if (l.startsWith("+++") || l.startsWith("---")) cls = "hunk";
+        else if (l.startsWith("@@")) cls = "hunk";
+        else if (l.startsWith("+")) cls = "add";
+        else if (l.startsWith("-")) cls = "rem";
+        return `<span class="diff-line ${cls}">${escapeHtml(l) || " "}</span>`;
+      }).join("");
+      container.innerHTML = `<h4>${escapeHtml(rel)} <button class="secondary" onclick="document.getElementById('file-diff').style.display='none';">Close</button></h4><pre>${html}</pre>`;
+      container.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    async function doDelete(dryRun = false) {
+      const target = document.getElementById("right").value.trim();
+      if (!target) return showToast("Select a target path (right).", true);
+      const checked = Array.from(document.querySelectorAll(".del-check:checked"));
+      const files = checked.map(cb => cb.dataset.rel).filter(Boolean);
+      if (!files.length) return showToast("No files selected for deletion.", true);
+      if (!dryRun && !confirm(`Delete ${files.length} file(s) from ${target}? This cannot be undone.`)) return;
+      const out = document.getElementById("result");
+      out.innerHTML = `<p class="loading">${dryRun ? "Dry-run delete..." : "Deleting..."}</p>`;
+      try {
+        const res = await fetch(`${API}/delete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target, files, dry_run: dryRun })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        showToast(`${dryRun ? "Dry-run delete" : "Delete"} complete: ${data.deleted.length} deleted, ${data.failed.length} failed.`);
+        renderDeleteResult(data, dryRun);
+        if (!dryRun) {
+          if (currentDetailPath === target) loadSkillDetail(target);
+        }
+      } catch (e) {
+        out.innerHTML = `<p class="empty" style="color:var(--removed);">${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    function renderDeleteResult(data, dryRun) {
+      const out = document.getElementById("result");
+      const fmtList = (items, cls, label) => items.length
+        ? `<div class="file-list"><h3><span class="badge ${cls}">${items.length}</span> ${label}</h3><ul>${items.map(i => `<li><span class="badge ${cls}">${cls === "removed" ? "-" : cls === "changed" ? "?" : "!"}</span><span class="file-path">${escapeHtml(i)}</span></li>`).join("")}</ul></div>`
+        : "";
+      out.innerHTML = `
+        <h3>${dryRun ? "Dry-run Delete" : "Delete"} Result</h3>
+        <div class="diff-summary">
+          <div class="stat"><span class="badge removed">${data.deleted.length}</span> deleted</div>
+          <div class="stat"><span class="badge changed">${data.skipped.length}</span> skipped</div>
+          <div class="stat"><span class="badge removed">${data.failed.length}</span> failed</div>
+        </div>
+        ${fmtList(data.deleted, "removed", "Deleted")}
+        ${fmtList(data.skipped, "changed", "Skipped (not found)")}
+        ${fmtList(data.failed, "removed", "Failed (errors)")}
+        ${!dryRun ? '<p style="margin-top:1rem;font-size:0.8125rem;color:var(--muted);">Tip: click Compare again to verify the delete result.</p>' : ""}
+      `;
+    }
+
+    async function doSync(dryRun = false) {
+      const source = document.getElementById("left").value.trim();
+      const target = document.getElementById("right").value.trim();
+      if (!source || !target) return showToast("Select both source and target paths.", true);
+      const out = document.getElementById("result");
+      out.innerHTML = `<p class="loading">${dryRun ? "Dry-run..." : "Syncing..."} (this may take a moment)</p>`;
+      try {
+        const res = await fetch(`${API}/sync`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source, target, dry_run: dryRun })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        const verb = dryRun ? "Dry-run" : "Sync";
+        showToast(`${verb} complete: ${data.copied.length} copied, ${data.updated.length} updated, ${data.failed.length} failed.`);
+        renderSyncResult(data, dryRun);
+        if (!dryRun) {
+          // Refresh detail if it was the target.
+          if (currentDetailPath === target) loadSkillDetail(target);
+        }
+      } catch (e) {
+        out.innerHTML = `<p class="empty" style="color:var(--removed);">${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    function renderSyncResult(data, dryRun) {
+      const out = document.getElementById("result");
+      const fmtList = (items, cls, label) => items.length
+        ? `<div class="file-list"><h3><span class="badge ${cls}">${items.length}</span> ${label}</h3><ul>${items.map(i => `<li><span class="badge ${cls}">${cls === "added" ? "+" : cls === "changed" ? "~" : "!"}</span><span class="file-path">${escapeHtml(i)}</span></li>`).join("")}</ul></div>`
+        : "";
+      out.innerHTML = `
+        <h3>${dryRun ? "Dry-run" : "Sync"} Result</h3>
+        <div class="diff-summary">
+          <div class="stat"><span class="badge added">${data.copied.length}</span> copied</div>
+          <div class="stat"><span class="badge changed">${data.updated.length}</span> updated</div>
+          <div class="stat"><span class="badge removed">${data.failed.length}</span> failed</div>
+        </div>
+        ${fmtList(data.copied, "added", "Copied (new files)")}
+        ${fmtList(data.updated, "changed", "Updated (overwritten)")}
+        ${fmtList(data.failed, "removed", "Failed (errors)")}
+        ${!dryRun ? '<p style="margin-top:1rem;font-size:0.8125rem;color:var(--muted);">Tip: click Compare again to verify the sync result.</p>' : ""}
+      `;
+    }
+
+    // Upload handling
+    const uploadZone = document.getElementById("upload-zone");
+    const fileInput = document.getElementById("file-input");
+
+    uploadZone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => handleFiles(e.target.files));
+
+    ["dragenter", "dragover"].forEach(evt => {
+      uploadZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        uploadZone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach(evt => {
+      uploadZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        uploadZone.classList.remove("dragover");
+      });
+    });
+    uploadZone.addEventListener("drop", (e) => {
+      const files = e.dataTransfer.files;
+      if (files && files.length) handleFiles(files);
+    });
+
+    async function handleFiles(fileList) {
+      if (!currentDetailPath) {
+        showToast("Select a skill first (click a skill name).", true);
+        return;
+      }
+      const list = document.getElementById("upload-list");
+      const files = Array.from(fileList);
+      list.innerHTML = files.map(f => `<li id="up-${escapeAttr(f.name)}"><span>${escapeHtml(f.name)}</span><span class="file-size">${formatBytes(f.size)}</span></li>`).join("");
+
+      // Use FormData for multipart upload.
+      const formData = new FormData();
+      formData.append("target_dir", currentDetailPath);
+      for (const f of files) {
+        formData.append("files", f, f.name);
+      }
+
+      try {
+        const res = await fetch(`${API}/upload`, {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        // Update list with results.
+        list.innerHTML = data.uploaded.map(u => {
+          const cls = u.saved ? "ok" : "fail";
+          const mark = u.saved ? "✓" : "✗";
+          const info = u.saved ? `${u.size_human}` : u.error;
+          return `<li><span class="${cls}">${mark} ${escapeHtml(u.filename)}</span><span class="file-size">${escapeHtml(info)}</span></li>`;
+        }).join("");
+        showToast(`Uploaded ${data.saved_count}/${data.total_count} files.`, data.saved_count === data.total_count);
+        // Refresh detail to show new files.
+        if (data.saved_count > 0) loadSkillDetail(currentDetailPath);
+      } catch (e) {
+        list.innerHTML = `<li class="fail">✗ ${escapeHtml(e.message)}</li>`;
+        showToast(e.message, true);
+      }
+      // Reset input so same file can be re-selected.
+      fileInput.value = "";
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+    function escapeAttr(s) {
+      return String(s == null ? "" : s).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    // Button handlers
+    document.getElementById("btn-diff").onclick = doDiff;
+    document.getElementById("btn-dry-run").onclick = () => doSync(true);
+    document.getElementById("btn-sync").onclick = () => doSync(false);
+    document.getElementById("btn-refresh").onclick = loadAgents;
+    document.getElementById("btn-swap").onclick = () => {
+      const l = document.getElementById("left").value;
+      document.getElementById("left").value = document.getElementById("right").value;
+      document.getElementById("right").value = l;
+      const tmp = selectedLeftPath;
+      selectedLeftPath = selectedRightPath;
+      selectedRightPath = tmp;
+      updateSelectionHighlight();
+    };
+    document.getElementById("btn-clear").onclick = () => {
+      document.getElementById("left").value = "";
+      document.getElementById("right").value = "";
+      selectedLeftPath = null;
+      selectedRightPath = null;
+      updateSelectionHighlight();
+      document.getElementById("result").innerHTML = '<p class="empty">Select two skills and click Compare to view differences.</p>';
+    };
+    document.getElementById("search").oninput = renderTree;
+    document.getElementById("modal-close").onclick = () => document.getElementById("modal-backdrop").classList.remove("show");
+    document.getElementById("modal-backdrop").onclick = (e) => {
+      if (e.target.id === "modal-backdrop") document.getElementById("modal-backdrop").classList.remove("show");
+    };
+
+    loadAgents();
+  </script>
+</body>
+</html>
