@@ -1,7 +1,8 @@
 """HTTP server + web UI for Skill Manager.
 
 Serves the single-page frontend and exposes REST endpoints consumed by it.
-All heavy lifting is delegated to ``skill_manager.core``.
+All heavy lifting is delegated to ``skill_manager.core`` and
+``skill_manager.registry``.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from skill_manager.core import (
     sync_directories,
     text_diff,
 )
+from skill_manager import registry as reg
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
@@ -48,6 +50,13 @@ def static_response(handler: http.server.BaseHTTPRequestHandler, body: bytes, co
     handler.send_header("Content-Length", str(len(body)))
     handler.end_headers()
     handler.wfile.write(body)
+
+
+def _read_json(handler: http.server.BaseHTTPRequestHandler) -> dict[str, Any]:
+    length = int(handler.headers.get("Content-Length", 0))
+    if not length:
+        return {}
+    return json.loads(handler.rfile.read(length).decode("utf-8"))
 
 
 class SkillManagerHandler(http.server.SimpleHTTPRequestHandler):
@@ -101,10 +110,60 @@ class SkillManagerHandler(http.server.SimpleHTTPRequestHandler):
                 return
             result = diff_directories(left, right)
             different_paths = [item["path"] for item in result["different"]]
-            result["diffs"] = {
-                rel: text_diff(left, right, rel) for rel in different_paths[:50]
-            }
+            result["diffs"] = {rel: text_diff(left, right, rel) for rel in different_paths[:50]}
             json_response(self, result)
+            return
+
+        # Registry endpoints
+        if path == "/api/registry":
+            json_response(self, reg.list_registry())
+            return
+
+        if path == "/api/config":
+            json_response(self, reg.load_config())
+            return
+
+        if path == "/api/detect-agents":
+            json_response(self, {"detected": reg.detect_agents(), "total": len(reg.detect_agents())})
+            return
+
+        if path == "/api/status":
+            json_response(self, reg.compute_status())
+            return
+
+        if path == "/api/dedup":
+            json_response(self, reg.compute_dedup())
+            return
+
+        if path == "/api/conflicts":
+            json_response(self, reg.compute_conflicts())
+            return
+
+        if path == "/api/content-conflicts":
+            json_response(self, reg.compute_content_conflicts())
+            return
+
+        if path == "/api/skill-overview":
+            json_response(self, reg.skill_overview())
+            return
+
+        if path == "/api/conflict-diff":
+            try:
+                skill_name = query["skill"][0]
+            except (KeyError, IndexError):
+                json_response(self, {"error": "Missing skill parameter"}, 400)
+                return
+            json_response(self, reg.compute_conflict_diff(skill_name))
+            return
+
+        if path.startswith("/api/registry/skill/"):
+            skill_name = urllib.parse.unquote(path[len("/api/registry/skill/"):])
+            r = reg.load_registry()
+            key = reg._resolve_skill_key(skill_name, r)
+            if key is None:
+                json_response(self, {"error": "Skill not found"}, 404)
+                return
+            json_response(self, {"name": key, **r["skills"][key]})
             return
 
         json_response(self, {"error": "Not found"}, 404)
@@ -141,6 +200,85 @@ class SkillManagerHandler(http.server.SimpleHTTPRequestHandler):
 
         if path == "/api/upload":
             self._handle_upload()
+            return
+
+        # Registry POST endpoints
+        if path == "/api/init":
+            json_response(self, reg.init_registry())
+            return
+
+        if path == "/api/refresh-registry":
+            json_response(self, reg.refresh_registry())
+            return
+
+        if path == "/api/sync-registry":
+            payload = _read_json(self)
+            json_response(self, reg.sync_skills(payload.get("agent")))
+            return
+
+        if path == "/api/assign":
+            payload = _read_json(self)
+            json_response(self, reg.assign_skill(payload.get("skill", ""), payload.get("agent", "")))
+            return
+
+        if path == "/api/unassign":
+            payload = _read_json(self)
+            json_response(self, reg.unassign_skill(payload.get("skill", ""), payload.get("agent", "")))
+            return
+
+        if path == "/api/add-skill":
+            payload = _read_json(self)
+            json_response(self, reg.add_skill(
+                payload.get("name", ""),
+                scope=payload.get("scope", "shared"),
+                agent=payload.get("agent", ""),
+                skill_md_content=payload.get("skill_md_content", ""),
+            ))
+            return
+
+        if path == "/api/import-skill":
+            payload = _read_json(self)
+            json_response(self, reg.import_skill(
+                payload.get("source", ""),
+                name=payload.get("name", ""),
+                scope=payload.get("scope", "shared"),
+                agent=payload.get("agent", ""),
+            ))
+            return
+
+        if path.startswith("/api/remove-skill/"):
+            skill_name = urllib.parse.unquote(path[len("/api/remove-skill/"):])
+            json_response(self, reg.remove_skill(skill_name))
+            return
+
+        if path == "/api/resolve-conflict":
+            payload = _read_json(self)
+            json_response(self, reg.resolve_conflict(payload.get("skill", ""), payload.get("agent", "")))
+            return
+
+        if path == "/api/resolve-content-conflict":
+            payload = _read_json(self)
+            json_response(self, reg.resolve_content_conflict(payload.get("skill_name", ""), payload.get("source_agent", "")))
+            return
+
+        if path == "/api/sync-skill-to-central":
+            payload = _read_json(self)
+            json_response(self, reg.sync_skill_to_central(payload.get("skill_name", ""), payload.get("source_agent", "")))
+            return
+
+        if path == "/api/add-agent":
+            payload = _read_json(self)
+            json_response(self, reg.add_agent(
+                payload.get("name", ""),
+                display_name=payload.get("display_name", ""),
+                skill_dirs=payload.get("skill_dirs", []),
+                enabled=payload.get("enabled", True),
+            ))
+            return
+
+        if path == "/api/remove-agent":
+            payload = _read_json(self)
+            json_response(self, reg.remove_agent(payload.get("agent_name", "")))
             return
 
         json_response(self, {"error": "Not found"}, 404)

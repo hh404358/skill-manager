@@ -49,6 +49,16 @@
       border: 1px solid var(--border);
       color: var(--muted);
     }
+    .lang-switch {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
     main {
       padding: 1.5rem;
       display: grid;
@@ -106,6 +116,23 @@
     .skill-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .skill-meta { font-size: 0.7rem; color: var(--muted); flex-shrink: 0; }
     .junction-tag { color: var(--purple); font-size: 0.65rem; }
+
+    .tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--panel-2); color: var(--accent); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
     section { min-height: 400px; }
     .controls { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
     .controls label { color: var(--muted); font-size: 0.75rem; min-width: 70px; }
@@ -216,6 +243,183 @@
     .diff-line.rem { background: rgba(248, 81, 73, 0.12); color: var(--removed); }
     .diff-line.ctx { color: var(--muted); }
     .diff-line.hunk { color: var(--accent); background: rgba(88, 166, 255, 0.08); }
+
+    .diff-side-by-side {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0;
+      margin-bottom: 1rem;
+      background: var(--panel-2);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .diff-side-card {
+      padding: 0.75rem 1rem;
+    }
+    .diff-side-card h4 {
+      margin: 0 0 0.3rem;
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .diff-side-card .diff-path {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+      margin-bottom: 0.3rem;
+    }
+    .diff-side-card .diff-stats {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+    }
+    .diff-side-card .diff-stats span {
+      padding: 0.15rem 0.4rem;
+      background: var(--bg);
+      border-radius: 3px;
+      color: var(--muted);
+    }
+    .diff-side-card .diff-stats span strong { color: var(--text); }
+    .diff-side-card.left-card { border-right: none; }
+    .diff-side-card.right-card { border-left: none; }
+    .diff-vs-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0 0.5rem;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* Skill Sync tab */
+    .sync-overview {
+      margin-bottom: 1rem;
+    }
+    .sync-category {
+      margin-bottom: 1rem;
+    }
+    .sync-category h3 {
+      margin: 0 0 0.5rem;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .sync-skill-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .sync-skill-card h4 {
+      margin: 0 0 0.4rem;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .sync-agent-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3rem 0;
+      font-size: 0.8125rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .sync-agent-row:last-child { border-bottom: none; }
+    .sync-agent-name {
+      font-weight: 600;
+      min-width: 120px;
+      color: var(--accent);
+    }
+    .sync-agent-type {
+      font-size: 0.7rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .sync-agent-type.junction { background: rgba(188, 140, 255, 0.2); color: var(--purple); }
+    .sync-agent-type.real { background: rgba(210, 153, 34, 0.2); color: var(--changed); }
+    .sync-agent-meta { color: var(--muted); font-size: 0.7rem; flex: 1; }
+    .sync-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+    .sync-actions button { padding: 0.2rem 0.5rem; font-size: 0.7rem; }
+    .conflict-badge { background: rgba(248, 81, 73, 0.2); color: var(--removed); padding: 0.1rem 0.4rem; border-radius: 3px; font-size: 0.7rem; font-weight: 600; }
+    .synced-badge { background: rgba(63, 185, 80, 0.2); color: var(--added); padding: 0.1rem 0.4rem; border-radius: 3px; font-size: 0.7rem; font-weight: 600; }
+    .pending-badge { background: rgba(210, 153, 34, 0.2); color: var(--changed); padding: 0.1rem 0.4rem; border-radius: 3px; font-size: 0.7rem; font-weight: 600; }
+
+    /* Registry panel */
+    .registry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .registry-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+    }
+    .registry-card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .registry-card.full-width { grid-column: 1 / -1; }
+    .registry-list { list-style: none; padding: 0; margin: 0; font-size: 0.8125rem; }
+    .registry-list li {
+      padding: 0.35rem 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .registry-list li:last-child { border-bottom: none; }
+    .registry-list .skill-title { font-weight: 600; }
+    .registry-list .skill-meta { color: var(--muted); font-size: 0.7rem; }
+    .registry-list .actions { display: flex; gap: 0.3rem; }
+    .registry-list button {
+      padding: 0.2rem 0.5rem;
+      font-size: 0.7rem;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+    .status-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem;
+      font-size: 0.8125rem;
+    }
+    .status-card h4 { margin: 0 0 0.3rem; font-size: 0.8125rem; color: var(--accent); }
+    .status-card .count { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .status-card .count span { font-size: 0.7rem; }
+    .conflict-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+    .conflict-item h4 { margin: 0 0 0.3rem; font-size: 0.8125rem; }
+    .conflict-item ul { margin: 0.3rem 0; padding-left: 1.2rem; font-size: 0.75rem; color: var(--muted); }
+    .conflict-item .actions { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
 
     /* Detail panel */
     .detail-panel {
@@ -395,6 +599,7 @@
     @media (max-width: 1200px) {
       main { grid-template-columns: 280px 1fr; }
       .detail-panel { grid-column: 1 / -1; position: static; max-height: none; }
+      .registry-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 768px) {
       main { grid-template-columns: 1fr; }
@@ -405,47 +610,88 @@
   <header>
     <div>
       <h1>Skill Manager</h1>
-      <p>Browse agents, inspect skills, compare diffs, merge changes, and upload files.</p>
+      <p id="subtitle">Browse agents, inspect skills, compare diffs, merge changes, and manage the centralized registry.</p>
     </div>
     <div class="header-actions">
       <span class="pill" id="agent-pill">Loading...</span>
+      <button class="lang-switch" id="btn-lang" title="Switch language">EN</button>
       <button class="secondary" id="btn-refresh">Refresh</button>
     </div>
   </header>
   <main>
     <aside>
-      <h2>Agents & Skills <span style="font-weight:400;color:var(--muted);font-size:0.75rem;" id="skill-count"></span></h2>
+      <h2><span id="tree-title">Agents & Skills</span> <span style="font-weight:400;color:var(--muted);font-size:0.75rem;" id="skill-count"></span></h2>
       <input type="text" class="search-box" id="search" placeholder="Search skills..." />
       <div id="tree">Loading...</div>
     </aside>
     <section>
-      <div class="controls">
-        <label>Left (src)</label>
-        <input id="left" placeholder="Click a skill to set source" />
+      <div class="tabs">
+        <button class="tab active" data-tab="diff" id="tab-diff">Diff & Sync</button>
+        <button class="tab" data-tab="skill-sync" id="tab-skill-sync">Skill Sync</button>
+        <button class="tab" data-tab="registry" id="tab-registry">Registry</button>
+        <button class="tab" data-tab="conflicts" id="tab-conflicts">Conflicts</button>
       </div>
-      <div class="controls">
-        <label>Right (tgt)</label>
-        <input id="right" placeholder="Click a skill to set target" />
+
+      <div class="tab-content active" id="content-diff">
+        <div class="controls">
+          <label id="label-left">Left (src)</label>
+          <input id="left" placeholder="Click a skill to set source" />
+        </div>
+        <div class="controls">
+          <label id="label-right">Right (tgt)</label>
+          <input id="right" placeholder="Click a skill to set target" />
+        </div>
+        <div class="btn-row">
+          <button id="btn-diff">Compare</button>
+          <button id="btn-dry-run" class="secondary">Dry-run Sync</button>
+          <button id="btn-sync" class="success">Sync → Right</button>
+          <button id="btn-swap" class="secondary">Swap</button>
+          <button id="btn-clear" class="secondary">Clear</button>
+        </div>
+        <div id="result"><p class="empty" id="diff-empty">Select two skills and click Compare to view differences.</p></div>
       </div>
-      <div class="btn-row">
-        <button id="btn-diff">Compare</button>
-        <button id="btn-dry-run" class="secondary">Dry-run Sync</button>
-        <button id="btn-sync" class="success">Sync → Right</button>
-        <button id="btn-swap" class="secondary">Swap</button>
-        <button id="btn-clear" class="secondary">Clear</button>
+
+      <div class="tab-content" id="content-skill-sync">
+        <div class="btn-row">
+          <button id="btn-refresh-overview" class="secondary">Refresh Overview</button>
+          <button id="btn-sync-all" class="success">Sync All to .agents</button>
+        </div>
+        <div id="skill-sync-result">
+          <p class="empty" id="sync-empty">Click "Refresh Overview" to see skill distribution across agents.</p>
+        </div>
       </div>
-      <div id="result"><p class="empty">Select two skills and click Compare to view differences.</p></div>
+
+      <div class="tab-content" id="content-registry">
+        <div class="btn-row">
+          <button id="btn-init-registry">Init Registry</button>
+          <button id="btn-refresh-registry" class="secondary">Refresh Registry</button>
+          <button id="btn-sync-registry" class="success">Sync to Agents</button>
+          <button id="btn-detect-agents" class="secondary">Detect Agents</button>
+        </div>
+        <div id="registry-result" class="registry-grid">
+          <p class="empty" id="registry-empty">Click "Refresh Registry" to load centralized skill registry.</p>
+        </div>
+      </div>
+
+      <div class="tab-content" id="content-conflicts">
+        <div class="btn-row">
+          <button id="btn-refresh-conflicts" class="secondary">Refresh Conflicts</button>
+        </div>
+        <div id="conflicts-result">
+          <p class="empty" id="conflicts-empty">Click "Refresh Conflicts" to check status, duplicates, and content conflicts.</p>
+        </div>
+      </div>
     </section>
     <div class="detail-panel" id="detail-panel">
-      <h2>Skill Detail</h2>
+      <h2 id="detail-title">Skill Detail</h2>
       <p class="detail-empty" id="detail-empty">Click a skill name in the left panel to inspect it.</p>
       <div id="detail-content" style="display:none;"></div>
       <div id="upload-section" style="display:none;">
         <div class="detail-section">
-          <h3>Upload Files</h3>
+          <h3 id="upload-title">Upload Files</h3>
           <div class="upload-zone" id="upload-zone">
             <div class="upload-icon">⬆</div>
-            <div>Drop files here or click to select</div>
+            <div id="upload-hint">Drop files here or click to select</div>
             <div class="upload-target" id="upload-target"></div>
           </div>
           <input type="file" id="file-input" multiple style="display:none;" />
@@ -475,10 +721,239 @@
     let selectedRightPath = null;
     let currentDetailPath = null;
     let windowDiffs = {};
+    let currentLang = "zh";
+
+    const i18n = {
+      zh: {
+        subtitle: "浏览 Agent、查看 Skill、对比差异、合并变更，并管理集中式注册表。",
+        treeTitle: "Agents & Skills",
+        searchPlaceholder: "搜索 skills...",
+        refresh: "刷新",
+        left: "左侧 (源)",
+        right: "右侧 (目标)",
+        leftPlaceholder: "点击 skill 设置源路径",
+        rightPlaceholder: "点击 skill 设置目标路径",
+        compare: "对比",
+        dryRunSync: "模拟同步",
+        syncToRight: "同步到右侧",
+        swap: "交换",
+        clear: "清空",
+        diffEmpty: "选择两个 skill 后点击对比查看差异。",
+        detailTitle: "Skill 详情",
+        detailEmpty: "点击左侧面板中的 skill 名称查看详情。",
+        uploadTitle: "上传文件",
+        uploadHint: "拖拽文件到此处或点击选择",
+        noAgents: "未找到 agent。",
+        files: "文件",
+        noFiles: "无文件",
+        noDescription: "无描述",
+        noSkillMd: "无 SKILL.md",
+        skillMdPreview: "SKILL.md 预览",
+        tabDiff: "差异 & 同步",
+        tabRegistry: "注册表",
+        tabConflicts: "冲突",
+        initRegistry: "初始化注册表",
+        refreshRegistry: "刷新注册表",
+        syncRegistry: "同步到 Agents",
+        detectAgents: "扫描 Agents",
+        registryEmpty: "点击“刷新注册表”加载集中式 skill 注册表。",
+        conflictsEmpty: "点击“刷新冲突”检查同步状态、重复项和内容冲突。",
+        refreshConflicts: "刷新冲突",
+        sharedSkills: "共享 Skills",
+        agentSpecific: "Agent 专属",
+        agentsConfig: "Agent 配置",
+        syncStatus: "同步状态",
+        duplicates: "重复 Skills",
+        realDirConflicts: "真实目录冲突",
+        contentConflicts: "内容冲突",
+        noDuplicates: "未发现重复 skill。",
+        noConflicts: "未发现冲突。",
+        noContentConflicts: "未发现内容冲突。",
+        potentialSavings: "可释放空间",
+        assignedTo: "分配给",
+        allAgents: "全部 Agents",
+        assign: "分配",
+        unassign: "取消分配",
+        remove: "删除",
+        resolve: "解决",
+        useVersion: "使用此版本",
+        loading: "加载中...",
+        close: "关闭",
+        identical: "目录完全相同",
+        onlyInLeft: "仅左侧有",
+        onlyInRight: "仅右侧有",
+        different: "不同",
+        copied: "将复制",
+        targetOnlyDelete: "仅在右侧，可删除",
+        clickViewDiff: "点击查看行内差异；勾选可删除右侧版本",
+        deleteSelected: "删除选中项",
+        dryRunDelete: "模拟删除",
+        copiedLabel: "已复制",
+        updatedLabel: "已更新",
+        failedLabel: "失败",
+        deletedLabel: "已删除",
+        skippedLabel: "已跳过",
+        tipCompareAgain: "提示：再次点击对比验证结果。",
+        tabSkillSync: "Skill 同步",
+        refreshOverview: "刷新概览",
+        syncAllToAgents: "全部同步到 .agents",
+        syncEmpty: "点击「刷新概览」查看 skill 在各 agent 中的分布状态。",
+        conflictSkills: "冲突 Skills（同名不同内容）",
+        needsSyncSkills: "待同步 Skills（有真实目录需替换为 junction）",
+        onlyInAgentsSkills: "仅在 Agent 中的 Skills（未同步到 .agents）",
+        syncedSkills: "已同步 Skills",
+        junction: "Junction",
+        realDir: "真实目录",
+        useAsStandard: "作为标准同步",
+        syncToCentral: "同步到 .agents",
+        syncAllConfirm: "确认将所有 skill 同步到 .agents/skills/？冲突项将使用 .agents 中已有的版本。",
+        noSkillsFound: "未发现任何 skill。",
+        selectStandardVersion: "选择标准版本",
+        hash: "哈希",
+      },
+      en: {
+        subtitle: "Browse agents, inspect skills, compare diffs, merge changes, and manage the centralized registry.",
+        treeTitle: "Agents & Skills",
+        searchPlaceholder: "Search skills...",
+        refresh: "Refresh",
+        left: "Left (src)",
+        right: "Right (tgt)",
+        leftPlaceholder: "Click a skill to set source",
+        rightPlaceholder: "Click a skill to set target",
+        compare: "Compare",
+        dryRunSync: "Dry-run Sync",
+        syncToRight: "Sync → Right",
+        swap: "Swap",
+        clear: "Clear",
+        diffEmpty: "Select two skills and click Compare to view differences.",
+        detailTitle: "Skill Detail",
+        detailEmpty: "Click a skill name in the left panel to inspect it.",
+        uploadTitle: "Upload Files",
+        uploadHint: "Drop files here or click to select",
+        noAgents: "No agents found.",
+        files: "Files",
+        noFiles: "No files",
+        noDescription: "No description",
+        noSkillMd: "No SKILL.md",
+        skillMdPreview: "SKILL.md Preview",
+        tabDiff: "Diff & Sync",
+        tabRegistry: "Registry",
+        tabConflicts: "Conflicts",
+        initRegistry: "Init Registry",
+        refreshRegistry: "Refresh Registry",
+        syncRegistry: "Sync to Agents",
+        detectAgents: "Detect Agents",
+        registryEmpty: "Click Refresh Registry to load the centralized skill registry.",
+        conflictsEmpty: "Click Refresh Conflicts to check status, duplicates, and content conflicts.",
+        refreshConflicts: "Refresh Conflicts",
+        sharedSkills: "Shared Skills",
+        agentSpecific: "Agent-Specific",
+        agentsConfig: "Agent Config",
+        syncStatus: "Sync Status",
+        duplicates: "Duplicate Skills",
+        realDirConflicts: "Real Directory Conflicts",
+        contentConflicts: "Content Conflicts",
+        noDuplicates: "No duplicate skills found.",
+        noConflicts: "No conflicts found.",
+        noContentConflicts: "No content conflicts found.",
+        potentialSavings: "Potential savings",
+        assignedTo: "Assigned to",
+        allAgents: "All agents",
+        assign: "Assign",
+        unassign: "Unassign",
+        remove: "Remove",
+        resolve: "Resolve",
+        useVersion: "Use this version",
+        loading: "Loading...",
+        close: "Close",
+        identical: "Directories are identical",
+        onlyInLeft: "Only in left",
+        onlyInRight: "Only in right",
+        different: "Different",
+        copied: "Will be copied",
+        targetOnlyDelete: "Target-only, safe to delete",
+        clickViewDiff: "Click to view inline diff; check to delete right version",
+        deleteSelected: "Delete selected",
+        dryRunDelete: "Dry-run delete",
+        copiedLabel: "Copied",
+        updatedLabel: "Updated",
+        failedLabel: "Failed",
+        deletedLabel: "Deleted",
+        skippedLabel: "Skipped",
+        tipCompareAgain: "Tip: click Compare again to verify the result.",
+        tabSkillSync: "Skill Sync",
+        refreshOverview: "Refresh Overview",
+        syncAllToAgents: "Sync All to .agents",
+        syncEmpty: "Click Refresh Overview to see skill distribution across agents.",
+        conflictSkills: "Conflict Skills (same name, different content)",
+        needsSyncSkills: "Needs Sync (real dirs to replace with junctions)",
+        onlyInAgentsSkills: "Only in Agents (not synced to .agents yet)",
+        syncedSkills: "Synced Skills",
+        junction: "Junction",
+        realDir: "Real Dir",
+        useAsStandard: "Use as standard",
+        syncToCentral: "Sync to .agents",
+        syncAllConfirm: "Sync all skills to .agents/skills/? Conflicts will use the existing .agents version.",
+        noSkillsFound: "No skills found.",
+        selectStandardVersion: "Select standard version",
+        hash: "Hash",
+      }
+    };
+
+    function t(key) {
+      return (i18n[currentLang] && i18n[currentLang][key]) || key;
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+      document.getElementById("subtitle").textContent = t("subtitle");
+      document.getElementById("tree-title").textContent = t("treeTitle");
+      document.getElementById("search").placeholder = t("searchPlaceholder");
+      document.getElementById("btn-refresh").textContent = t("refresh");
+      document.getElementById("btn-lang").textContent = currentLang === "zh" ? "EN" : "中";
+      document.getElementById("label-left").textContent = t("left");
+      document.getElementById("label-right").textContent = t("right");
+      document.getElementById("left").placeholder = t("leftPlaceholder");
+      document.getElementById("right").placeholder = t("rightPlaceholder");
+      document.getElementById("btn-diff").textContent = t("compare");
+      document.getElementById("btn-dry-run").textContent = t("dryRunSync");
+      document.getElementById("btn-sync").textContent = t("syncToRight");
+      document.getElementById("btn-swap").textContent = t("swap");
+      document.getElementById("btn-clear").textContent = t("clear");
+      document.getElementById("diff-empty").textContent = t("diffEmpty");
+      document.getElementById("detail-title").textContent = t("detailTitle");
+      document.getElementById("detail-empty").textContent = t("detailEmpty");
+      document.getElementById("upload-title").textContent = t("uploadTitle");
+      document.getElementById("upload-hint").textContent = t("uploadHint");
+      document.getElementById("tab-diff").textContent = t("tabDiff");
+      document.getElementById("tab-skill-sync").textContent = t("tabSkillSync");
+      document.getElementById("tab-registry").textContent = t("tabRegistry");
+      document.getElementById("tab-conflicts").textContent = t("tabConflicts");
+      document.getElementById("btn-init-registry").textContent = t("initRegistry");
+      document.getElementById("btn-refresh-registry").textContent = t("refreshRegistry");
+      document.getElementById("btn-sync-registry").textContent = t("syncRegistry");
+      document.getElementById("btn-detect-agents").textContent = t("detectAgents");
+      document.getElementById("registry-empty").textContent = t("registryEmpty");
+      document.getElementById("btn-refresh-overview").textContent = t("refreshOverview");
+      document.getElementById("btn-sync-all").textContent = t("syncAllToAgents");
+      document.getElementById("sync-empty").textContent = t("syncEmpty");
+      document.getElementById("btn-refresh-conflicts").textContent = t("refreshConflicts");
+      document.getElementById("conflicts-empty").textContent = t("conflictsEmpty");
+      renderTree();
+      if (document.getElementById("result").querySelector("#diff-empty")) {
+        document.getElementById("diff-empty").textContent = t("diffEmpty");
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "zh" ? "en" : "zh";
+      applyLanguage();
+    }
 
     async function loadAgents() {
       try {
-        const res = await fetch(`${API}/agents`);
+        const res = await fetch(`${API}/agents`, { signal: AbortSignal.timeout(30000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         agents = await res.json();
         allSkills = [];
         let totalSkills = 0;
@@ -501,7 +976,7 @@
       const search = document.getElementById("search").value.toLowerCase().trim();
       container.innerHTML = "";
       if (agents.length === 0) {
-        container.innerHTML = '<p class="empty">No agents found.</p>';
+        container.innerHTML = `<p class="empty">${t("noAgents")}</p>`;
         return;
       }
       for (const agent of agents) {
@@ -540,7 +1015,6 @@
     }
 
     function selectSkill(skill, li) {
-      // Cycle: first click -> left, second -> right, third -> left again
       if (!selectedLeftPath) {
         selectedLeftPath = skill.path;
         document.getElementById("left").value = skill.path;
@@ -548,7 +1022,6 @@
         selectedRightPath = skill.path;
         document.getElementById("right").value = skill.path;
       } else {
-        // Both set: shift the window (left <- right, right <- new)
         selectedLeftPath = selectedRightPath;
         selectedRightPath = skill.path;
         document.getElementById("left").value = selectedLeftPath;
@@ -578,7 +1051,7 @@
       currentDetailPath = path;
       document.getElementById("detail-empty").style.display = "none";
       document.getElementById("detail-content").style.display = "block";
-      document.getElementById("detail-content").innerHTML = '<p class="loading">Loading...</p>';
+      document.getElementById("detail-content").innerHTML = `<p class="loading">${t("loading")}</p>`;
       document.getElementById("upload-section").style.display = "none";
       try {
         const res = await fetch(`${API}/skill?path=${encodeURIComponent(path)}`);
@@ -593,35 +1066,35 @@
     }
 
     function renderDetail(data) {
-      const desc = data.description ? escapeHtml(data.description) : '<em class="empty">No description</em>';
+      const desc = data.description ? escapeHtml(data.description) : `<em class="empty">${t("noDescription")}</em>`;
       const filesHtml = (data.files || []).map(f => `
         <li onclick="previewFile('${escapeAttr(data.path + "/" + f.path)}')">
           <span class="file-icon">📄</span>
           <span class="file-name" title="${escapeAttr(f.path)}">${escapeHtml(f.path)}</span>
           <span class="file-size">${f.size_human}</span>
         </li>
-      `).join("") || '<li class="empty">No files</li>';
+      `).join("") || `<li class="empty">${t("noFiles")}</li>`;
 
       const skillMdPreview = data.skill_md
         ? `<div class="skill-md-preview">${escapeHtml(data.skill_md.slice(0, 1500))}${data.skill_md.length > 1500 ? "\n... (truncated)" : ""}</div>`
-        : '<p class="empty">No SKILL.md</p>';
+        : `<p class="empty">${t("noSkillMd")}</p>`;
 
       document.getElementById("detail-content").innerHTML = `
         <h2 style="margin-bottom:0.4rem;">${escapeHtml(data.name)}</h2>
         <div style="font-size:0.7rem;color:var(--muted);font-family:ui-monospace,monospace;word-break:break-all;margin-bottom:0.5rem;">${escapeHtml(data.path)}</div>
         <div class="detail-desc">${desc}</div>
         <div class="detail-stats">
-          <span class="stat-item"><strong>${data.file_count}</strong> files</span>
+          <span class="stat-item"><strong>${data.file_count}</strong> ${t("files")}</span>
           <span class="stat-item"><strong>${data.total_size_human}</strong></span>
-          <span class="stat-item">${data.has_skill_md ? "✓ SKILL.md" : "✗ no SKILL.md"}</span>
+          <span class="stat-item">${data.has_skill_md ? "✓ SKILL.md" : "✗ " + t("noSkillMd")}</span>
           ${data.junction_target ? `<span class="stat-item" style="color:var(--purple);">junction ↗</span>` : ""}
         </div>
         <div class="detail-section">
-          <h3>Files (${data.file_count})</h3>
+          <h3>${t("files")} (${data.file_count})</h3>
           <ul class="file-tree">${filesHtml}</ul>
         </div>
         <div class="detail-section">
-          <h3>SKILL.md Preview</h3>
+          <h3>${t("skillMdPreview")}</h3>
           ${skillMdPreview}
         </div>
       `;
@@ -633,7 +1106,7 @@
       const title = document.getElementById("modal-title");
       title.textContent = path.split(/[\\/]/).pop();
       body.className = "modal-body";
-      body.innerHTML = '<p class="loading">Loading...</p>';
+      body.innerHTML = `<p class="loading">${t("loading")}</p>`;
       backdrop.classList.add("show");
       try {
         const res = await fetch(`${API}/file?path=${encodeURIComponent(path)}`);
@@ -664,9 +1137,9 @@
     async function doDiff() {
       const left = document.getElementById("left").value.trim();
       const right = document.getElementById("right").value.trim();
-      if (!left || !right) return showToast("Select both left and right paths.", true);
+      if (!left || !right) return showToast(t("diffEmpty"), true);
       const out = document.getElementById("result");
-      out.innerHTML = '<p class="loading">Comparing...</p>';
+      out.innerHTML = `<p class="loading">${t("loading")}</p>`;
       try {
         const res = await fetch(`${API}/diff?left=${encodeURIComponent(left)}&right=${encodeURIComponent(right)}`);
         const data = await res.json();
@@ -682,51 +1155,71 @@
       const out = document.getElementById("result");
       const leftName = data.left.split(/[\\/]/).pop();
       const rightName = data.right.split(/[\\/]/).pop();
-      let html = `<h3 style="margin:0 0 0.5rem;">${escapeHtml(leftName)} <span style="color:var(--muted);font-weight:400;">vs</span> ${escapeHtml(rightName)}</h3>`;
-      html += `<div style="font-size:0.7rem;color:var(--muted);font-family:ui-monospace,monospace;word-break:break-all;margin-bottom:0.75rem;">${escapeHtml(data.left)}<br>${escapeHtml(data.right)}</div>`;
+      const leftAgent = data.left.split(/[\\/]/).filter(p => p.startsWith(".")).pop() || "";
+      const rightAgent = data.right.split(/[\\/]/).filter(p => p.startsWith(".")).pop() || "";
+
+      // Side-by-side skill cards
+      let html = `
+        <div class="diff-side-by-side">
+          <div class="diff-side-card left-card">
+            <h4><span style="color:var(--added);">◀</span> ${escapeHtml(leftName)}</h4>
+            <div class="diff-path">${escapeHtml(data.left)}</div>
+            <div class="diff-stats">
+              <span>${escapeHtml(leftAgent) || "unknown"}</span>
+              <span>+${data.only_left.length} <strong>${t("onlyInLeft")}</strong></span>
+            </div>
+          </div>
+          <div class="diff-vs-divider">VS</div>
+          <div class="diff-side-card right-card">
+            <h4><span style="color:var(--removed);">▶</span> ${escapeHtml(rightName)}</h4>
+            <div class="diff-path">${escapeHtml(data.right)}</div>
+            <div class="diff-stats">
+              <span>${escapeHtml(rightAgent) || "unknown"}</span>
+              <span>-${data.only_right.length} <strong>${t("onlyInRight")}</strong></span>
+            </div>
+          </div>
+        </div>
+      `;
 
       if (data.identical) {
-        out.innerHTML = html + `<p class="empty">✓ Directories are identical.</p>`;
+        out.innerHTML = html + `<p class="empty">✓ ${t("identical")}</p>`;
         return;
       }
 
       html += `
         <div class="diff-summary">
-          <div class="stat"><span class="badge added">+${data.only_left.length}</span> only in left</div>
-          <div class="stat"><span class="badge removed">-${data.only_right.length}</span> only in right</div>
-          <div class="stat"><span class="badge changed">~${data.different.length}</span> different</div>
+          <div class="stat"><span class="badge added">+${data.only_left.length}</span> ${t("onlyInLeft")}</div>
+          <div class="stat"><span class="badge removed">-${data.only_right.length}</span> ${t("onlyInRight")}</div>
+          <div class="stat"><span class="badge changed">~${data.different.length}</span> ${t("different")}</div>
           <div class="stat"><span class="badge identical">${data.identical_count || 0}</span> identical</div>
         </div>
       `;
 
-      // Only in left
       html += `<div class="file-list">
-        <h3><span class="badge added">+${data.only_left.length}</span> Only in left (will be copied)</h3>
+        <h3><span class="badge added">+${data.only_left.length}</span> ${t("onlyInLeft")} (${t("copied")})</h3>
         <ul>${data.only_left.map(f => `
           <li onclick="previewFile('${escapeAttr(data.left + "/" + f.path)}')">
             <span class="badge added">+</span>
             <span class="file-path" title="${escapeAttr(f.path)}">${escapeHtml(f.path)}</span>
             <span class="file-size">${f.size_human}</span>
-          </li>`).join("") || '<li class="empty">None</li>'}
+          </li>`).join("") || `<li class="empty">None</li>`}
         </ul>
       </div>`;
 
-      // Only in right
       html += `<div class="file-list">
-        <h3><span class="badge removed">-${data.only_right.length}</span> Only in right (target-only, safe to delete)</h3>
+        <h3><span class="badge removed">-${data.only_right.length}</span> ${t("onlyInRight")} (${t("targetOnlyDelete")})</h3>
         <ul>${data.only_right.map(f => `
           <li>
             <input type="checkbox" class="del-check" data-rel="${escapeAttr(f.path)}" data-side="right" onclick="event.stopPropagation();">
             <span class="badge removed" style="cursor:pointer;" onclick="previewFile('${escapeAttr(data.right + "/" + f.path)}')">-</span>
             <span class="file-path" style="cursor:pointer;" title="${escapeAttr(f.path)}" onclick="previewFile('${escapeAttr(data.right + "/" + f.path)}')">${escapeHtml(f.path)}</span>
             <span class="file-size">${f.size_human}</span>
-          </li>`).join("") || '<li class="empty">None</li>'}
+          </li>`).join("") || `<li class="empty">None</li>`}
         </ul>
       </div>`;
 
-      // Different
       html += `<div class="file-list">
-        <h3><span class="badge changed">~${data.different.length}</span> Different (click to view inline diff; check to delete right version)</h3>
+        <h3><span class="badge changed">~${data.different.length}</span> ${t("different")} (${t("clickViewDiff")})</h3>
         <ul>${data.different.map(f => {
           const delta = f.left_size - f.right_size;
           const deltaClass = delta > 0 ? "up" : delta < 0 ? "down" : "same";
@@ -739,13 +1232,13 @@
             <span class="file-size">${f.left_size_human} → ${f.right_size_human}</span>
             <span class="size-delta ${deltaClass}">${deltaStr}</span>
           </li>`;
-        }).join("") || '<li class="empty">None</li>'}
+        }).join("") || `<li class="empty">None</li>`}
         </ul>
       </div>`;
 
       html += `<div class="btn-row">
-        <button id="btn-delete-selected" class="danger">Delete selected from right</button>
-        <button id="btn-delete-dry-run" class="secondary">Dry-run delete selected</button>
+        <button id="btn-delete-selected" class="danger">${t("deleteSelected")}</button>
+        <button id="btn-delete-dry-run" class="secondary">${t("dryRunDelete")}</button>
       </div>`;
 
       html += `<div id="file-diff" class="diff-view" style="display:none;"></div>`;
@@ -771,19 +1264,19 @@
         else if (l.startsWith("-")) cls = "rem";
         return `<span class="diff-line ${cls}">${escapeHtml(l) || " "}</span>`;
       }).join("");
-      container.innerHTML = `<h4>${escapeHtml(rel)} <button class="secondary" onclick="document.getElementById('file-diff').style.display='none';">Close</button></h4><pre>${html}</pre>`;
+      container.innerHTML = `<h4>${escapeHtml(rel)} <button class="secondary" onclick="document.getElementById('file-diff').style.display='none';">${t("close")}</button></h4><pre>${html}</pre>`;
       container.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
 
     async function doDelete(dryRun = false) {
       const target = document.getElementById("right").value.trim();
-      if (!target) return showToast("Select a target path (right).", true);
+      if (!target) return showToast(t("rightPlaceholder"), true);
       const checked = Array.from(document.querySelectorAll(".del-check:checked"));
       const files = checked.map(cb => cb.dataset.rel).filter(Boolean);
       if (!files.length) return showToast("No files selected for deletion.", true);
       if (!dryRun && !confirm(`Delete ${files.length} file(s) from ${target}? This cannot be undone.`)) return;
       const out = document.getElementById("result");
-      out.innerHTML = `<p class="loading">${dryRun ? "Dry-run delete..." : "Deleting..."}</p>`;
+      out.innerHTML = `<p class="loading">${dryRun ? t("dryRunDelete") : t("deleteSelected")}...</p>`;
       try {
         const res = await fetch(`${API}/delete`, {
           method: "POST",
@@ -792,11 +1285,9 @@
         });
         const data = await res.json();
         if (data.error) throw new Error(data.error);
-        showToast(`${dryRun ? "Dry-run delete" : "Delete"} complete: ${data.deleted.length} deleted, ${data.failed.length} failed.`);
+        showToast(`${dryRun ? t("dryRunDelete") : t("deleteSelected")}: ${data.deleted.length} ${t("deletedLabel")}, ${data.failed.length} ${t("failedLabel")}.`);
         renderDeleteResult(data, dryRun);
-        if (!dryRun) {
-          if (currentDetailPath === target) loadSkillDetail(target);
-        }
+        if (!dryRun && currentDetailPath === target) loadSkillDetail(target);
       } catch (e) {
         out.innerHTML = `<p class="empty" style="color:var(--removed);">${escapeHtml(e.message)}</p>`;
       }
@@ -808,25 +1299,25 @@
         ? `<div class="file-list"><h3><span class="badge ${cls}">${items.length}</span> ${label}</h3><ul>${items.map(i => `<li><span class="badge ${cls}">${cls === "removed" ? "-" : cls === "changed" ? "?" : "!"}</span><span class="file-path">${escapeHtml(i)}</span></li>`).join("")}</ul></div>`
         : "";
       out.innerHTML = `
-        <h3>${dryRun ? "Dry-run Delete" : "Delete"} Result</h3>
+        <h3>${dryRun ? t("dryRunDelete") : t("deleteSelected")}</h3>
         <div class="diff-summary">
-          <div class="stat"><span class="badge removed">${data.deleted.length}</span> deleted</div>
-          <div class="stat"><span class="badge changed">${data.skipped.length}</span> skipped</div>
-          <div class="stat"><span class="badge removed">${data.failed.length}</span> failed</div>
+          <div class="stat"><span class="badge removed">${data.deleted.length}</span> ${t("deletedLabel")}</div>
+          <div class="stat"><span class="badge changed">${data.skipped.length}</span> ${t("skippedLabel")}</div>
+          <div class="stat"><span class="badge removed">${data.failed.length}</span> ${t("failedLabel")}</div>
         </div>
-        ${fmtList(data.deleted, "removed", "Deleted")}
-        ${fmtList(data.skipped, "changed", "Skipped (not found)")}
-        ${fmtList(data.failed, "removed", "Failed (errors)")}
-        ${!dryRun ? '<p style="margin-top:1rem;font-size:0.8125rem;color:var(--muted);">Tip: click Compare again to verify the delete result.</p>' : ""}
+        ${fmtList(data.deleted, "removed", t("deletedLabel"))}
+        ${fmtList(data.skipped, "changed", t("skippedLabel"))}
+        ${fmtList(data.failed, "removed", t("failedLabel"))}
+        ${!dryRun ? `<p style="margin-top:1rem;font-size:0.8125rem;color:var(--muted);">${t("tipCompareAgain")}</p>` : ""}
       `;
     }
 
     async function doSync(dryRun = false) {
       const source = document.getElementById("left").value.trim();
       const target = document.getElementById("right").value.trim();
-      if (!source || !target) return showToast("Select both source and target paths.", true);
+      if (!source || !target) return showToast(t("diffEmpty"), true);
       const out = document.getElementById("result");
-      out.innerHTML = `<p class="loading">${dryRun ? "Dry-run..." : "Syncing..."} (this may take a moment)</p>`;
+      out.innerHTML = `<p class="loading">${dryRun ? t("dryRunSync") : t("syncToRight")}...</p>`;
       try {
         const res = await fetch(`${API}/sync`, {
           method: "POST",
@@ -835,13 +1326,10 @@
         });
         const data = await res.json();
         if (data.error) throw new Error(data.error);
-        const verb = dryRun ? "Dry-run" : "Sync";
-        showToast(`${verb} complete: ${data.copied.length} copied, ${data.updated.length} updated, ${data.failed.length} failed.`);
+        const verb = dryRun ? t("dryRunSync") : t("syncToRight");
+        showToast(`${verb}: ${data.copied.length} ${t("copiedLabel")}, ${data.updated.length} ${t("updatedLabel")}, ${data.failed.length} ${t("failedLabel")}.`);
         renderSyncResult(data, dryRun);
-        if (!dryRun) {
-          // Refresh detail if it was the target.
-          if (currentDetailPath === target) loadSkillDetail(target);
-        }
+        if (!dryRun && currentDetailPath === target) loadSkillDetail(target);
       } catch (e) {
         out.innerHTML = `<p class="empty" style="color:var(--removed);">${escapeHtml(e.message)}</p>`;
       }
@@ -853,16 +1341,16 @@
         ? `<div class="file-list"><h3><span class="badge ${cls}">${items.length}</span> ${label}</h3><ul>${items.map(i => `<li><span class="badge ${cls}">${cls === "added" ? "+" : cls === "changed" ? "~" : "!"}</span><span class="file-path">${escapeHtml(i)}</span></li>`).join("")}</ul></div>`
         : "";
       out.innerHTML = `
-        <h3>${dryRun ? "Dry-run" : "Sync"} Result</h3>
+        <h3>${dryRun ? t("dryRunSync") : t("syncToRight")}</h3>
         <div class="diff-summary">
-          <div class="stat"><span class="badge added">${data.copied.length}</span> copied</div>
-          <div class="stat"><span class="badge changed">${data.updated.length}</span> updated</div>
-          <div class="stat"><span class="badge removed">${data.failed.length}</span> failed</div>
+          <div class="stat"><span class="badge added">${data.copied.length}</span> ${t("copiedLabel")}</div>
+          <div class="stat"><span class="badge changed">${data.updated.length}</span> ${t("updatedLabel")}</div>
+          <div class="stat"><span class="badge removed">${data.failed.length}</span> ${t("failedLabel")}</div>
         </div>
-        ${fmtList(data.copied, "added", "Copied (new files)")}
-        ${fmtList(data.updated, "changed", "Updated (overwritten)")}
-        ${fmtList(data.failed, "removed", "Failed (errors)")}
-        ${!dryRun ? '<p style="margin-top:1rem;font-size:0.8125rem;color:var(--muted);">Tip: click Compare again to verify the sync result.</p>' : ""}
+        ${fmtList(data.copied, "added", t("copiedLabel"))}
+        ${fmtList(data.updated, "changed", t("updatedLabel"))}
+        ${fmtList(data.failed, "removed", t("failedLabel"))}
+        ${!dryRun ? `<p style="margin-top:1rem;font-size:0.8125rem;color:var(--muted);">${t("tipCompareAgain")}</p>` : ""}
       `;
     }
 
@@ -894,14 +1382,13 @@
 
     async function handleFiles(fileList) {
       if (!currentDetailPath) {
-        showToast("Select a skill first (click a skill name).", true);
+        showToast(t("detailEmpty"), true);
         return;
       }
       const list = document.getElementById("upload-list");
       const files = Array.from(fileList);
       list.innerHTML = files.map(f => `<li id="up-${escapeAttr(f.name)}"><span>${escapeHtml(f.name)}</span><span class="file-size">${formatBytes(f.size)}</span></li>`).join("");
 
-      // Use FormData for multipart upload.
       const formData = new FormData();
       formData.append("target_dir", currentDetailPath);
       for (const f of files) {
@@ -915,7 +1402,6 @@
         });
         const data = await res.json();
         if (data.error) throw new Error(data.error);
-        // Update list with results.
         list.innerHTML = data.uploaded.map(u => {
           const cls = u.saved ? "ok" : "fail";
           const mark = u.saved ? "✓" : "✗";
@@ -923,15 +1409,287 @@
           return `<li><span class="${cls}">${mark} ${escapeHtml(u.filename)}</span><span class="file-size">${escapeHtml(info)}</span></li>`;
         }).join("");
         showToast(`Uploaded ${data.saved_count}/${data.total_count} files.`, data.saved_count === data.total_count);
-        // Refresh detail to show new files.
         if (data.saved_count > 0) loadSkillDetail(currentDetailPath);
       } catch (e) {
         list.innerHTML = `<li class="fail">✗ ${escapeHtml(e.message)}</li>`;
         showToast(e.message, true);
       }
-      // Reset input so same file can be re-selected.
       fileInput.value = "";
     }
+
+    // Registry UI
+    let registryData = null;
+    let configData = null;
+
+    async function refreshRegistry() {
+      const container = document.getElementById("registry-result");
+      container.innerHTML = `<p class="loading">${t("loading")}</p>`;
+      try {
+        const [regRes, cfgRes] = await Promise.all([
+          fetch(`${API}/registry`, { signal: AbortSignal.timeout(15000) }),
+          fetch(`${API}/config`, { signal: AbortSignal.timeout(15000) })
+        ]);
+        if (!regRes.ok) throw new Error(`Registry HTTP ${regRes.status}`);
+        if (!cfgRes.ok) throw new Error(`Config HTTP ${cfgRes.status}`);
+        registryData = await regRes.json();
+        configData = await cfgRes.json();
+        renderRegistry();
+      } catch (e) {
+        container.innerHTML = `<p class="empty" style="color:var(--removed);">${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    function renderRegistry() {
+      const container = document.getElementById("registry-result");
+      if (!registryData || !configData) {
+        container.innerHTML = `<p class="empty">${t("registryEmpty")}</p>`;
+        return;
+      }
+
+      const sharedList = registryData.shared.map(s => `
+        <li>
+          <div>
+            <span class="skill-title">${escapeHtml(s.name)}</span>
+            <div class="skill-meta">${escapeHtml(s.size_human || "")} · ${formatAssigned(s.assigned_agents)}</div>
+          </div>
+          <div class="actions">
+            <button class="secondary" onclick="promptAssign('${escapeAttr(s.name)}')">${t("assign")}</button>
+            <button class="danger" onclick="removeRegistrySkill('${escapeAttr(s.name)}')">${t("remove")}</button>
+          </div>
+        </li>
+      `).join("") || `<li class="empty">None</li>`;
+
+      let agentSpecificHtml = "";
+      for (const [agent, skills] of Object.entries(registryData.agent_specific || {})) {
+        agentSpecificHtml += `<h4 style="margin:0.5rem 0;color:var(--accent);font-size:0.75rem;">${escapeHtml(agent)}</h4>`;
+        agentSpecificHtml += `<ul class="registry-list">${skills.map(s => `
+          <li>
+            <div>
+              <span class="skill-title">${escapeHtml(s.name)}</span>
+              <div class="skill-meta">${escapeHtml(s.size_human || "")}</div>
+            </div>
+            <div class="actions">
+              <button class="danger" onclick="removeRegistrySkill('${escapeAttr(s.name)}')">${t("remove")}</button>
+            </div>
+          </li>
+        `).join("") || `<li class="empty">None</li>`}</ul>`;
+      }
+      if (!agentSpecificHtml) agentSpecificHtml = `<p class="empty">None</p>`;
+
+      const agentsList = Object.entries(configData.agents || {}).map(([name, cfg]) => `
+        <li>
+          <div>
+            <span class="skill-title">${escapeHtml(name)}</span>
+            <div class="skill-meta">${escapeHtml(cfg.display_name || "")} · ${(cfg.skill_dirs || []).join(", ")}</div>
+          </div>
+          <span class="pill">${cfg.enabled ? "enabled" : "disabled"}</span>
+        </li>
+      `).join("") || `<li class="empty">None</li>`;
+
+      container.innerHTML = `
+        <div class="registry-card">
+          <h3>${t("sharedSkills")} (${registryData.shared.length})</h3>
+          <ul class="registry-list">${sharedList}</ul>
+        </div>
+        <div class="registry-card">
+          <h3>${t("agentSpecific")}</h3>
+          ${agentSpecificHtml}
+        </div>
+        <div class="registry-card full-width">
+          <h3>${t("agentsConfig")}</h3>
+          <ul class="registry-list">${agentsList}</ul>
+        </div>
+      `;
+    }
+
+    function formatAssigned(assigned) {
+      if (!assigned || assigned.includes("*")) return t("allAgents");
+      return `${t("assignedTo")}: ${assigned.join(", ")}`;
+    }
+
+    window.promptAssign = async function(skillName) {
+      const agent = prompt(`${t("assign")} "${skillName}" ${currentLang === "zh" ? "到 agent:" : "to agent:"}`);
+      if (!agent) return;
+      try {
+        const res = await fetch(`${API}/assign`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ skill: skillName, agent })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        showToast(`Assigned ${skillName} to ${agent}`);
+        refreshRegistry();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    };
+
+    window.removeRegistrySkill = async function(skillName) {
+      if (!confirm(`${t("remove")} "${skillName}"?`)) return;
+      try {
+        const res = await fetch(`${API}/remove-skill/${encodeURIComponent(skillName)}`, { method: "POST" });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        showToast(`Removed ${data.removed}`);
+        refreshRegistry();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    };
+
+    async function initRegistry() {
+      try {
+        const res = await fetch(`${API}/init`, { method: "POST" });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        showToast(`Registry initialized: ${data.total_skills} skills`);
+        refreshRegistry();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function syncRegistry() {
+      try {
+        const res = await fetch(`${API}/sync-registry`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ agent: null })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        showToast(`Sync complete: ${data.created} created, ${data.skipped} skipped, ${data.errors} errors`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function detectAgents() {
+      try {
+        const res = await fetch(`${API}/detect-agents`);
+        const data = await res.json();
+        alert(`${data.total} agent(s) detected:\n${data.detected.map(a => `- ${a.display_name} (${a.name})`).join("\n")}`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    // Conflicts UI
+    async function refreshConflicts() {
+      const container = document.getElementById("conflicts-result");
+      container.innerHTML = `<p class="loading">${t("loading")}</p>`;
+      try {
+        const [statusRes, dedupRes, conflictsRes, contentRes] = await Promise.all([
+          fetch(`${API}/status`, { signal: AbortSignal.timeout(15000) }),
+          fetch(`${API}/dedup`, { signal: AbortSignal.timeout(15000) }),
+          fetch(`${API}/conflicts`, { signal: AbortSignal.timeout(15000) }),
+          fetch(`${API}/content-conflicts`, { signal: AbortSignal.timeout(15000) }),
+        ]);
+        const status = await statusRes.json();
+        const dedup = await dedupRes.json();
+        const conflicts = await conflictsRes.json();
+        const content = await contentRes.json();
+        renderConflicts(status, dedup, conflicts, content);
+      } catch (e) {
+        container.innerHTML = `<p class="empty" style="color:var(--removed);">${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    function renderConflicts(status, dedup, conflicts, content) {
+      const container = document.getElementById("conflicts-result");
+
+      const statusCards = Object.entries(status).map(([agent, s]) => `
+        <div class="status-card">
+          <h4>${escapeHtml(agent)}</h4>
+          <div class="count">
+            <span class="badge added">${s.synced.length} synced</span>
+            <span class="badge changed">${s.missing.length} missing</span>
+            <span class="badge removed">${s.conflict.length} conflict</span>
+            <span class="badge identical">${s.extra.length} extra</span>
+          </div>
+        </div>
+      `).join("");
+
+      const dedupList = Object.entries(dedup.duplicates || {}).map(([name, info]) => `
+        <div class="conflict-item">
+          <h4>${escapeHtml(name)} <span class="pill">${escapeHtml(info.savings)}</span></h4>
+          <ul>${info.locations.map(l => `<li>${escapeHtml(l.agent)}: ${escapeHtml(l.path)} ${l.size ? `(${escapeHtml(l.size)})` : ""}</li>`).join("")}</ul>
+        </div>
+      `).join("") || `<p class="empty">${t("noDuplicates")}</p>`;
+
+      const conflictsList = Object.entries(conflicts.conflicts || {}).map(([agent, skills]) => `
+        <div class="conflict-item">
+          <h4>${escapeHtml(agent)}</h4>
+          <ul>${skills.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+        </div>
+      `).join("") || `<p class="empty">${t("noConflicts")}</p>`;
+
+      const contentList = Object.entries(content.conflicts || {}).map(([name, versions]) => `
+        <div class="conflict-item">
+          <h4>${escapeHtml(name)}</h4>
+          <ul>${versions.map(v => `<li>${escapeHtml(v.agent)}: ${escapeHtml(v.size_human)} · ${escapeHtml(v.content_hash)}</li>`).join("")}</ul>
+          <div class="actions">
+            <select id="resolve-select-${escapeAttr(name)}">
+              ${versions.map(v => `<option value="${escapeAttr(v.agent)}">${escapeHtml(v.agent)}</option>`).join("")}
+            </select>
+            <button onclick="resolveContentConflict('${escapeAttr(name)}')">${t("useVersion")}</button>
+          </div>
+        </div>
+      `).join("") || `<p class="empty">${t("noContentConflicts")}</p>`;
+
+      container.innerHTML = `
+        <div class="registry-card full-width">
+          <h3>${t("syncStatus")}</h3>
+          <div class="status-grid">${statusCards}</div>
+        </div>
+        <div class="registry-card">
+          <h3>${t("duplicates")} (${dedup.count}) · ${dedup.potential_savings}</h3>
+          ${dedupList}
+        </div>
+        <div class="registry-card">
+          <h3>${t("realDirConflicts")} (${conflicts.total})</h3>
+          ${conflictsList}
+        </div>
+        <div class="registry-card full-width">
+          <h3>${t("contentConflicts")} (${content.total})</h3>
+          ${contentList}
+        </div>
+      `;
+    }
+
+    window.resolveContentConflict = async function(skillName) {
+      const select = document.getElementById(`resolve-select-${escapeAttr(skillName)}`);
+      const sourceAgent = select ? select.value : "";
+      if (!sourceAgent) return;
+      if (!confirm(`${t("useVersion")} "${skillName}" from ${sourceAgent}?`)) return;
+      try {
+        const res = await fetch(`${API}/resolve-content-conflict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ skill_name: skillName, source_agent: sourceAgent })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        showToast(data.message);
+        refreshConflicts();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    };
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(`content-${tab.dataset.tab}`).classList.add("active");
+        if (tab.dataset.tab === "registry" && !registryData) refreshRegistry();
+        if (tab.dataset.tab === "skill-sync" && !overviewData) refreshOverview();
+        if (tab.dataset.tab === "conflicts") refreshConflicts();
+      };
+    });
 
     function escapeHtml(s) {
       return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
@@ -945,6 +1703,7 @@
     document.getElementById("btn-dry-run").onclick = () => doSync(true);
     document.getElementById("btn-sync").onclick = () => doSync(false);
     document.getElementById("btn-refresh").onclick = loadAgents;
+    document.getElementById("btn-lang").onclick = toggleLanguage;
     document.getElementById("btn-swap").onclick = () => {
       const l = document.getElementById("left").value;
       document.getElementById("left").value = document.getElementById("right").value;
@@ -960,7 +1719,7 @@
       selectedLeftPath = null;
       selectedRightPath = null;
       updateSelectionHighlight();
-      document.getElementById("result").innerHTML = '<p class="empty">Select two skills and click Compare to view differences.</p>';
+      document.getElementById("result").innerHTML = `<p class="empty" id="diff-empty">${t("diffEmpty")}</p>`;
     };
     document.getElementById("search").oninput = renderTree;
     document.getElementById("modal-close").onclick = () => document.getElementById("modal-backdrop").classList.remove("show");
@@ -968,6 +1727,263 @@
       if (e.target.id === "modal-backdrop") document.getElementById("modal-backdrop").classList.remove("show");
     };
 
+    // Registry buttons
+    document.getElementById("btn-init-registry").onclick = initRegistry;
+    document.getElementById("btn-refresh-registry").onclick = refreshRegistry;
+    document.getElementById("btn-sync-registry").onclick = syncRegistry;
+    document.getElementById("btn-detect-agents").onclick = detectAgents;
+    document.getElementById("btn-refresh-conflicts").onclick = refreshConflicts;
+
+    // Skill Sync UI
+    let overviewData = null;
+
+    async function refreshOverview() {
+      const container = document.getElementById("skill-sync-result");
+      container.innerHTML = `<p class="loading">${t("loading")}</p>`;
+      try {
+        const res = await fetch(`${API}/skill-overview`, { signal: AbortSignal.timeout(30000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        overviewData = await res.json();
+        if (overviewData.error) throw new Error(overviewData.error);
+        renderSkillSync();
+      } catch (e) {
+        container.innerHTML = `<p class="empty" style="color:var(--removed);">${t("loading")} ${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    function renderSkillSync() {
+      const container = document.getElementById("skill-sync-result");
+      if (!overviewData || !overviewData.skills || Object.keys(overviewData.skills).length === 0) {
+        container.innerHTML = `<p class="empty">${t("noSkillsFound")}</p>`;
+        return;
+      }
+
+      let html = "";
+
+      // Conflict skills
+      if (overviewData.has_conflicts.length > 0) {
+        html += `<div class="sync-category">
+          <h3><span class="conflict-badge">${overviewData.has_conflicts.length}</span> ${t("conflictSkills")}</h3>`;
+        for (const skillName of overviewData.has_conflicts) {
+          const versions = overviewData.skills[skillName] || [];
+          html += renderSyncSkillCard(skillName, versions, "conflict");
+        }
+        html += `</div>`;
+      }
+
+      // Needs sync
+      if (overviewData.needs_sync.length > 0) {
+        html += `<div class="sync-category">
+          <h3><span class="pending-badge">${overviewData.needs_sync.length}</span> ${t("needsSyncSkills")}</h3>`;
+        for (const skillName of overviewData.needs_sync) {
+          const versions = overviewData.skills[skillName] || [];
+          html += renderSyncSkillCard(skillName, versions, "needs-sync");
+        }
+        html += `</div>`;
+      }
+
+      // Only in agents
+      if (overviewData.only_in_agents.length > 0) {
+        html += `<div class="sync-category">
+          <h3><span class="pending-badge">${overviewData.only_in_agents.length}</span> ${t("onlyInAgentsSkills")}</h3>`;
+        for (const skillName of overviewData.only_in_agents) {
+          const versions = overviewData.skills[skillName] || [];
+          html += renderSyncSkillCard(skillName, versions, "only-in-agents");
+        }
+        html += `</div>`;
+      }
+
+      // Synced
+      if (overviewData.synced.length > 0) {
+        html += `<div class="sync-category">
+          <h3><span class="synced-badge">${overviewData.synced.length}</span> ${t("syncedSkills")}</h3>`;
+        for (const skillName of overviewData.synced) {
+          const versions = overviewData.skills[skillName] || [];
+          html += renderSyncSkillCard(skillName, versions, "synced");
+        }
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderSyncSkillCard(skillName, versions, category) {
+      const isConflict = category === "conflict";
+      const isSynced = category === "synced";
+      const badgeHtml = isConflict ? `<span class="conflict-badge">${t("conflictSkills").split("(")[0].trim()}</span>`
+        : isSynced ? `<span class="synced-badge">OK</span>`
+        : `<span class="pending-badge">${t("realDir")}</span>`;
+
+      let agentRows = versions.map(v => {
+        const typeClass = v.is_junction ? "junction" : "real";
+        const typeLabel = v.is_junction ? t("junction") : t("realDir");
+        const meta = `${v.size_human} · ${t("hash")}: ${v.content_hash}`;
+        return `<div class="sync-agent-row">
+          <span class="sync-agent-name">${escapeHtml(v.agent)}</span>
+          <span class="sync-agent-type ${typeClass}">${typeLabel}</span>
+          <span class="sync-agent-meta">${meta}</span>
+        </div>`;
+      }).join("");
+
+      let actionsHtml = "";
+      if (isConflict) {
+        const realVersions = versions.filter(v => !v.is_junction);
+        actionsHtml = `<div class="sync-actions" style="margin-top:0.5rem;">
+          <button class="secondary" onclick="loadConflictDiff('${escapeAttr(skillName)}')">${t("compare")}</button>
+          <select id="sync-select-${escapeAttr(skillName)}" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:0.2rem 0.4rem;border-radius:3px;font-size:0.7rem;">
+            <option value="">${t("selectStandardVersion")}</option>
+            ${realVersions.map(v => `<option value="${escapeAttr(v.agent)}">${escapeHtml(v.agent)} (${v.size_human}, ${(v.content_hash || "").slice(0, 8)})</option>`).join("")}
+          </select>
+          <button class="success" onclick="syncSkillToCentral('${escapeAttr(skillName)}')">${t("useAsStandard")}</button>
+        </div>
+        <div id="conflict-diff-${escapeAttr(skillName)}" style="display:none;margin-top:0.5rem;"></div>`;
+      } else if (!isSynced) {
+        const realVersions = versions.filter(v => !v.is_junction);
+        if (realVersions.length > 0) {
+          actionsHtml = `<div class="sync-actions" style="margin-top:0.5rem;">
+            ${realVersions.map(v => `<button class="success" onclick="syncSkillToCentral('${escapeAttr(skillName)}', '${escapeAttr(v.agent)}')">${t("syncToCentral")} ← ${escapeHtml(v.agent)}</button>`).join("")}
+          </div>`;
+        }
+      }
+
+      return `<div class="sync-skill-card">
+        <h4>${badgeHtml} ${escapeHtml(skillName)}</h4>
+        ${agentRows}
+        ${actionsHtml}
+      </div>`;
+    }
+
+    window.loadConflictDiff = async function(skillName) {
+      const container = document.getElementById(`conflict-diff-${skillName}`);
+      if (!container) return;
+      if (container.style.display !== "none") {
+        container.style.display = "none";
+        return;
+      }
+      container.style.display = "block";
+      container.innerHTML = `<p class="loading">${t("loading")}</p>`;
+      try {
+        const res = await fetch(`${API}/conflict-diff?skill=${encodeURIComponent(skillName)}`, { signal: AbortSignal.timeout(30000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        renderConflictDiff(container, data);
+      } catch (e) {
+        container.innerHTML = `<p class="empty" style="color:var(--removed);">${escapeHtml(e.message)}</p>`;
+      }
+    };
+
+    function renderConflictDiff(container, data) {
+      const versions = data.versions || [];
+      const diffs = data.diffs || {};
+      let html = `<div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.5rem;">${t("conflictSkills")}: ${versions.map(v => escapeHtml(v.agent)).join(" vs ")}</div>`;
+
+      for (const [pairKey, diffData] of Object.entries(diffs)) {
+        if (diffData.error) {
+          html += `<p class="empty" style="color:var(--removed);">${escapeHtml(pairKey)}: ${escapeHtml(diffData.error)}</p>`;
+          continue;
+        }
+        html += `<div style="margin-bottom:0.5rem;">
+          <h4 style="font-size:0.8rem;margin:0.3rem 0;">${escapeHtml(pairKey)}</h4>
+          <div class="diff-summary" style="font-size:0.75rem;">
+            <span class="badge added">+${(diffData.only_left || []).length} ${t("onlyInLeft")}</span>
+            <span class="badge removed">-${(diffData.only_right || []).length} ${t("onlyInRight")}</span>
+            <span class="badge changed">~${(diffData.different || []).length} ${t("different")}</span>
+          </div>`;
+
+        // Show different files with text diffs
+        const textDiffs = diffData.text_diffs || {};
+        for (const [rel, lines] of Object.entries(textDiffs)) {
+          if (lines && lines.length > 0) {
+            html += `<div class="diff-view" style="margin:0.3rem 0;">
+              <h4 style="font-size:0.7rem;">${escapeHtml(rel)}</h4>
+              <pre style="font-size:0.7rem;max-height:200px;overflow:auto;">${lines.map(l => {
+                let cls = "ctx";
+                if (l.startsWith("+++") || l.startsWith("---")) cls = "hunk";
+                else if (l.startsWith("@@")) cls = "hunk";
+                else if (l.startsWith("+")) cls = "add";
+                else if (l.startsWith("-")) cls = "rem";
+                return `<span class="diff-line ${cls}">${escapeHtml(l) || " "}</span>`;
+              }).join("")}</pre>
+            </div>`;
+          }
+        }
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    window.syncSkillToCentral = async function(skillName, sourceAgent) {
+      if (!sourceAgent) {
+        const select = document.getElementById(`sync-select-${skillName}`);
+        if (select) sourceAgent = select.value;
+      }
+      if (!sourceAgent) {
+        showToast(t("selectStandardVersion"), true);
+        return;
+      }
+      if (!confirm(`${t("useAsStandard")} "${skillName}" ← ${sourceAgent}?`)) return;
+      try {
+        const res = await fetch(`${API}/sync-skill-to-central`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ skill_name: skillName, source_agent: sourceAgent })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        const r = data.results || {};
+        showToast(`Synced "${skillName}": ${r.replaced?.length || 0} replaced, ${r.created?.length || 0} created, ${r.errors?.length || 0} errors`);
+        refreshOverview();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    };
+
+    async function syncAll() {
+      if (!overviewData) return;
+      if (!confirm(t("syncAllConfirm"))) return;
+      const toSync = [...(overviewData.needs_sync || []), ...(overviewData.only_in_agents || [])];
+      const conflicts = overviewData.has_conflicts || [];
+      let successCount = 0;
+      let errorCount = 0;
+      for (const skillName of toSync) {
+        const versions = overviewData.skills[skillName] || [];
+        const realVersion = versions.find(v => !v.is_junction);
+        if (!realVersion) continue;
+        try {
+          const res = await fetch(`${API}/sync-skill-to-central`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ skill_name: skillName, source_agent: realVersion.agent })
+          });
+          const data = await res.json();
+          if (data.error) { errorCount++; } else { successCount++; }
+        } catch (e) { errorCount++; }
+      }
+      // For conflicts, use .agents version if exists, otherwise skip
+      for (const skillName of conflicts) {
+        const centralSkills = overviewData.central_skills || [];
+        if (centralSkills.includes(skillName)) {
+          try {
+            const res = await fetch(`${API}/sync-skill-to-central`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ skill_name: skillName, source_agent: "" })
+            });
+            const data = await res.json();
+            if (data.error) { errorCount++; } else { successCount++; }
+          } catch (e) { errorCount++; }
+        }
+      }
+      showToast(`Sync all: ${successCount} synced, ${errorCount} errors`);
+      refreshOverview();
+    }
+
+    document.getElementById("btn-refresh-overview").onclick = refreshOverview;
+    document.getElementById("btn-sync-all").onclick = syncAll;
+
+    applyLanguage();
     loadAgents();
   </script>
 </body>

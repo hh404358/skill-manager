@@ -28,6 +28,7 @@ from skill_manager.core import (
     sync_directories,
     text_diff,
 )
+from skill_manager import registry as reg
 from skill_manager.http_server import run_server
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -132,6 +133,127 @@ TOOLS = [
             },
             "required": ["target_dir", "filename", "content_base64"],
         },
+    },
+    {
+        "name": "skill_manager_init_registry",
+        "description": "Initialize the centralized skill registry (~/.agents/skills, config.json, skill-registry.json) and migrate existing skills.",
+        "inputSchema": {"type": "object", "properties": {}, "required": []},
+    },
+    {
+        "name": "skill_manager_sync_registry",
+        "description": "Sync skills from the registry to agent directories via junctions. Optionally sync only one agent.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "agent": {"type": "string", "description": "Optional agent name to sync only that agent."},
+            },
+            "required": [],
+        },
+    },
+    {
+        "name": "skill_manager_list_registry",
+        "description": "List all skills in the centralized registry with assignments, scope, and sizes.",
+        "inputSchema": {"type": "object", "properties": {}, "required": []},
+    },
+    {
+        "name": "skill_manager_assign_skill",
+        "description": "Assign a shared skill to a specific agent in the registry.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "skill": {"type": "string", "description": "Skill name or registry key."},
+                "agent": {"type": "string", "description": "Agent name."},
+            },
+            "required": ["skill", "agent"],
+        },
+    },
+    {
+        "name": "skill_manager_unassign_skill",
+        "description": "Remove a skill assignment from a specific agent in the registry.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "skill": {"type": "string", "description": "Skill name or registry key."},
+                "agent": {"type": "string", "description": "Agent name."},
+            },
+            "required": ["skill", "agent"],
+        },
+    },
+    {
+        "name": "skill_manager_add_skill",
+        "description": "Create a new skill in centralized storage.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Skill name."},
+                "scope": {"type": "string", "description": "'shared' or 'agent'."},
+                "agent": {"type": "string", "description": "Agent name if scope='agent'."},
+                "skill_md_content": {"type": "string", "description": "Optional SKILL.md content."},
+            },
+            "required": ["name"],
+        },
+    },
+    {
+        "name": "skill_manager_import_skill",
+        "description": "Import an existing skill directory or ZIP into centralized storage.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Source directory or ZIP path."},
+                "name": {"type": "string", "description": "Optional target skill name."},
+                "scope": {"type": "string", "description": "'shared' or 'agent'."},
+                "agent": {"type": "string", "description": "Agent name if scope='agent'."},
+            },
+            "required": ["source"],
+        },
+    },
+    {
+        "name": "skill_manager_remove_skill",
+        "description": "Remove a skill from centralized storage and its junctions.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "skill": {"type": "string", "description": "Skill name or registry key."},
+            },
+            "required": ["skill"],
+        },
+    },
+    {
+        "name": "skill_manager_status",
+        "description": "Show sync status for all agents: synced, missing, conflict, extra, native skills.",
+        "inputSchema": {"type": "object", "properties": {}, "required": []},
+    },
+    {
+        "name": "skill_manager_dedup",
+        "description": "Find duplicate skills across agent directories and report potential savings.",
+        "inputSchema": {"type": "object", "properties": {}, "required": []},
+    },
+    {
+        "name": "skill_manager_conflicts",
+        "description": "List real directories that conflict with registry junctions for each agent.",
+        "inputSchema": {"type": "object", "properties": {}, "required": []},
+    },
+    {
+        "name": "skill_manager_content_conflicts",
+        "description": "Find skills with the same name but different content across agents.",
+        "inputSchema": {"type": "object", "properties": {}, "required": []},
+    },
+    {
+        "name": "skill_manager_resolve_content_conflict",
+        "description": "Unify all agents to use one agent's version of a same-name skill.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "skill_name": {"type": "string", "description": "Skill name with conflicting content."},
+                "source_agent": {"type": "string", "description": "Agent whose version becomes canonical."},
+            },
+            "required": ["skill_name", "source_agent"],
+        },
+    },
+    {
+        "name": "skill_manager_detect_agents",
+        "description": "Scan HOME for .xx directories containing skills and report detected agents.",
+        "inputSchema": {"type": "object", "properties": {}, "required": []},
     },
     {
         "name": "skill_manager_serve_frontend",
@@ -319,6 +441,82 @@ def _handle_upload(args: dict[str, Any]) -> dict[str, Any]:
     return _tool_result(f"Failed to save {filename}: {result.get('error')}", is_error=True)
 
 
+def _registry_result(data: dict[str, Any]) -> dict[str, Any]:
+    if "error" in data:
+        return _tool_result(f"Error: {data['error']}", is_error=True)
+    return _tool_result(json.dumps(data, ensure_ascii=False, indent=2))
+
+
+def _handle_init_registry(_args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.init_registry())
+
+
+def _handle_sync_registry(args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.sync_skills(args.get("agent")))
+
+
+def _handle_list_registry(_args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.list_registry())
+
+
+def _handle_assign(args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.assign_skill(args.get("skill", ""), args.get("agent", "")))
+
+
+def _handle_unassign(args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.unassign_skill(args.get("skill", ""), args.get("agent", "")))
+
+
+def _handle_add_skill(args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.add_skill(
+        args.get("name", ""),
+        scope=args.get("scope", "shared"),
+        agent=args.get("agent", ""),
+        skill_md_content=args.get("skill_md_content", ""),
+    ))
+
+
+def _handle_import_skill(args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.import_skill(
+        args.get("source", ""),
+        name=args.get("name", ""),
+        scope=args.get("scope", "shared"),
+        agent=args.get("agent", ""),
+    ))
+
+
+def _handle_remove_skill(args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.remove_skill(args.get("skill", "")))
+
+
+def _handle_status(_args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.compute_status())
+
+
+def _handle_dedup(_args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.compute_dedup())
+
+
+def _handle_conflicts(_args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.compute_conflicts())
+
+
+def _handle_content_conflicts(_args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.compute_content_conflicts())
+
+
+def _handle_resolve_content_conflict(args: dict[str, Any]) -> dict[str, Any]:
+    return _registry_result(reg.resolve_content_conflict(args.get("skill_name", ""), args.get("source_agent", "")))
+
+
+def _handle_detect_agents(_args: dict[str, Any]) -> dict[str, Any]:
+    detected = reg.detect_agents()
+    lines = [f"Detected {len(detected)} agent(s):"]
+    for a in detected:
+        lines.append(f"  • {a['display_name']} ({a['name']}): {a['skill_dirs'][0]} {'[new]' if a['is_new'] else ''}")
+    return _tool_result("\n".join(lines))
+
+
 def _handle_serve(args: dict[str, Any]) -> dict[str, Any]:
     port = int(args.get("port", 0))
     try:
@@ -339,6 +537,20 @@ TOOL_HANDLERS = {
     "skill_manager_sync_skills": _handle_sync,
     "skill_manager_delete_files": _handle_delete,
     "skill_manager_upload_file": _handle_upload,
+    "skill_manager_init_registry": _handle_init_registry,
+    "skill_manager_sync_registry": _handle_sync_registry,
+    "skill_manager_list_registry": _handle_list_registry,
+    "skill_manager_assign_skill": _handle_assign,
+    "skill_manager_unassign_skill": _handle_unassign,
+    "skill_manager_add_skill": _handle_add_skill,
+    "skill_manager_import_skill": _handle_import_skill,
+    "skill_manager_remove_skill": _handle_remove_skill,
+    "skill_manager_status": _handle_status,
+    "skill_manager_dedup": _handle_dedup,
+    "skill_manager_conflicts": _handle_conflicts,
+    "skill_manager_content_conflicts": _handle_content_conflicts,
+    "skill_manager_resolve_content_conflict": _handle_resolve_content_conflict,
+    "skill_manager_detect_agents": _handle_detect_agents,
     "skill_manager_serve_frontend": _handle_serve,
 }
 
