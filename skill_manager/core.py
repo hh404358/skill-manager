@@ -16,12 +16,25 @@ from pathlib import Path
 from typing import Any
 
 USER_HOME = Path.home()
-AGENT_NAMES = [
-    ".agents", ".claude", ".codex", ".cursor", ".factory", ".hermes",
-    ".kiro", ".kode", ".kilocode", ".mcpjam", ".mux", ".neovate",
-    ".openhands", ".openclaw", ".pi", ".pochi", ".qoder", ".qwen",
-    ".trae", ".trae-cn",
-]
+# ── Auto-discovered: all dirs in HOME matching ^\.[a-z] with a skills/ subdir ──
+def _auto_discover_agents() -> list[str]:
+    """Scan HOME for all directories matching ^\\.[a-z] that have a skills/ subdir."""
+    import re as _re
+    names: list[str] = []
+    try:
+        for entry in sorted(USER_HOME.iterdir()):
+            if not entry.is_dir():
+                continue
+            if not _re.match(r'^\.[a-z]', entry.name):
+                continue
+            if (entry / "skills").is_dir():
+                names.append(entry.name)
+    except OSError:
+        pass
+    return names
+
+# Cache auto-discovered agents at import time
+AGENT_NAMES = _auto_discover_agents()
 IGNORE_NAMES = {"__pycache__", ".venv", "node_modules", ".git", ".DS_Store"}
 
 # Max file size (bytes) for inline content preview / text diff.
@@ -278,14 +291,24 @@ def delete_files(target: Path, files: list[str], dry_run: bool = False) -> dict[
 
 
 def discover_agents() -> list[dict[str, Any]]:
-    """Find agent roots and their skill directories."""
+    """Find agent roots and their skill directories + MCP + session metadata.
+
+    Returns list of agent dicts with:
+      name, path, display_name, skills, has_mcp, has_sessions
+    """
+    from skill_manager.mcp_engine import discover_agent_mcps  # local import to avoid circular
+    from skill_manager.session_engine import discover_agent_sessions  # local import
+
     agents = []
     for name in AGENT_NAMES:
-        root = USER_HOME / name / "skills"
-        if not root.is_dir():
+        agent_root = USER_HOME / name
+        skills_root = agent_root / "skills"
+        if not skills_root.is_dir():
             continue
+
+        # ── Skills ──
         skills = []
-        for entry in sorted(root.iterdir()):
+        for entry in sorted(skills_root.iterdir()):
             if entry.is_dir() and not entry.name.startswith("."):
                 junction = entry / ".skill-manager-junction"
                 target = None
@@ -297,7 +320,43 @@ def discover_agents() -> list[dict[str, Any]]:
                 skill_info = build_skill_info(entry)
                 skill_info["junction_target"] = target
                 skills.append(skill_info)
-        agents.append({"name": name, "path": str(root), "skills": skills})
+
+        # ── MCPs ──
+        mcp_manifest = discover_agent_mcps(agent_root)
+        has_mcp = mcp_manifest is not None
+        mcp_summary = mcp_manifest.to_dict() if mcp_manifest else None
+
+        # ── Sessions ──
+        session_collection = discover_agent_sessions(agent_root, name)
+        has_sessions = session_collection is not None and session_collection.total_count > 0
+        session_summary = session_collection.to_dict() if session_collection else None
+
+        # ── Capabilities ──
+        capabilities = []
+        if skills:
+            capabilities.append("skills")
+        if has_mcp:
+            capabilities.append("mcp")
+        if has_sessions:
+            capabilities.append("sessions")
+
+        agent_entry = {
+            "name": name,
+            "display_name": name.lstrip(".").replace("-", " ").title(),
+            "path": str(skills_root),
+            "root": str(agent_root),
+            "skills": skills,
+            "skill_count": len(skills),
+            "capabilities": capabilities,
+            "has_mcp": has_mcp,
+            "has_sessions": has_sessions,
+        }
+        if mcp_summary:
+            agent_entry["mcps"] = mcp_summary
+        if session_summary:
+            agent_entry["sessions"] = session_summary
+
+        agents.append(agent_entry)
     return agents
 
 

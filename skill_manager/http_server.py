@@ -30,6 +30,18 @@ from skill_manager.core import (
     text_diff,
 )
 from skill_manager import registry as reg
+from skill_manager.mcp_engine import (
+    delete_mcp_from_target,
+    diff_mcps,
+    discover_agent_mcps,
+    parse_mcp,
+    sync_mcp_to_target,
+)
+from skill_manager.session_engine import (
+    discover_agent_sessions,
+    discover_all_sessions,
+    get_session_files,
+)
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
@@ -166,6 +178,58 @@ class SkillManagerHandler(http.server.SimpleHTTPRequestHandler):
             json_response(self, {"name": key, **r["skills"][key]})
             return
 
+        # Agent Manager: MCP endpoints
+        if path == "/api/mcp/agents":
+            from pathlib import Path as _Path
+            home = _Path.home()
+            result = []
+            for name in discover_agents():
+                agent_root = home / name["name"]
+                manifest = discover_agent_mcps(agent_root)
+                if manifest:
+                    result.append(manifest.to_dict())
+            json_response(self, result)
+            return
+
+        if path == "/api/mcp/diff":
+            try:
+                left_name = query["left"][0]
+                right_name = query["right"][0]
+            except (KeyError, IndexError) as e:
+                json_response(self, {"error": str(e)}, 400)
+                return
+            from pathlib import Path as _Path
+            home = _Path.home()
+            left_manifest = discover_agent_mcps(home / left_name)
+            right_manifest = discover_agent_mcps(home / right_name)
+            if not left_manifest or not right_manifest:
+                json_response(self, {"error": "One or both agents have no MCP config"}, 400)
+                return
+            json_response(self, diff_mcps(left_manifest, right_manifest).to_dict())
+            return
+
+        # Agent Manager: Session endpoints
+        if path == "/api/sessions":
+            from pathlib import Path as _Path
+            home = _Path.home()
+            results = []
+            for name in discover_agents():
+                agent_root = home / name["name"]
+                col = discover_agent_sessions(agent_root, name["name"])
+                if col and col.total_count > 0:
+                    results.append(col.to_dict())
+            json_response(self, results)
+            return
+
+        if path == "/api/sessions/files":
+            try:
+                session_dir = safe_path(query["dir"][0])
+            except (KeyError, IndexError, ValueError) as e:
+                json_response(self, {"error": str(e)}, 400)
+                return
+            json_response(self, get_session_files(session_dir))
+            return
+
         json_response(self, {"error": "Not found"}, 404)
 
     def do_POST(self) -> None:  # noqa: N802
@@ -279,6 +343,42 @@ class SkillManagerHandler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/remove-agent":
             payload = _read_json(self)
             json_response(self, reg.remove_agent(payload.get("agent_name", "")))
+            return
+
+        # Agent Manager: MCP sync/delete
+        if path == "/api/mcp/sync":
+            payload = _read_json(self)
+            try:
+                source_agent = payload["source_agent"]
+                target_agent = payload["target_agent"]
+                server_names = payload.get("server_names", [])
+                dry_run = payload.get("dry_run", False)
+            except KeyError as e:
+                json_response(self, {"error": f"Missing field: {e}"}, 400)
+                return
+            from pathlib import Path as _Path
+            home = _Path.home()
+            source_manifest = discover_agent_mcps(home / source_agent)
+            if not source_manifest:
+                json_response(self, {"error": "Source agent has no MCP config"}, 400)
+                return
+            target_root = home / target_agent
+            json_response(self, sync_mcp_to_target(source_manifest, target_root, server_names, dry_run=dry_run))
+            return
+
+        if path == "/api/mcp/delete":
+            payload = _read_json(self)
+            try:
+                target_agent = payload["target_agent"]
+                server_names = payload.get("server_names", [])
+                dry_run = payload.get("dry_run", False)
+            except KeyError as e:
+                json_response(self, {"error": f"Missing field: {e}"}, 400)
+                return
+            from pathlib import Path as _Path
+            home = _Path.home()
+            target_root = home / target_agent
+            json_response(self, delete_mcp_from_target(target_root, server_names, dry_run=dry_run))
             return
 
         json_response(self, {"error": "Not found"}, 404)
